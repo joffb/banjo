@@ -2,141 +2,135 @@
 ; banjo sound driver
 ; Joe Kennedy 2024
 
-; bc : jump table address (preserve this!)
-; de : instruction pointer (preserve this!)
-mpnl_opn_instrument_change:
+; bc : events and flags (preserve these!)
+; iy: music_state
+; ix: channel
+music_instrument_change_opn:
 
-	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
-	jp nz, mpnl_skip_2_byte_command
+	; clear patch reload flag
+    res CHAN_FLAG_BIT_PATCH_RELOAD, c
 
-		; don't do anything if the instrument number is the same
-		ld a, (de)
-		cp a, (ix + channel.instrument_num)
-		jr z, mpnl_opn_instrument_change_done
+	; don't do anything if the channel is muted
+	bit CHAN_FLAG_BIT_MUTED, c
+	jp nz, music_instrument_change_opn_done
+
+	; get instrument number
+	ld a, (ix + channel.instrument_num)
+
+	; don't do anything if the instrument is unset (== 0xff)
+	cp a, 0xff
+	jp z, music_instrument_change_opn_done
 			
-			; update the instrument
-			call music_instrument_change
+		; get patch data pointer into hl
+		call music_instrument_get_patch_data_ptr
 
-			; coming out of music_instrument_change, hl should be pointing at the instrument data
-			; at the start of the fm information
+		; preserve bc
+		push bc
 
-			; get address of patch data into hl
-			inc hl
-			ld a, (hl)
-			inc hl
-			ld h, (hl)
-			ld l, a
+		; OPNA channels 3-5?
+		ld b, (ix + channel.subchannel)
+		bit 2, b
+		jr z, mpnl_opn_ic_first_ports
 
-			; preserve bc
-			push bc
+			; use second set of OPNA ports
+			ld a, (banjo_opna_port)
+			ld c, a
 
-			; OPNA channels 3-5?
-			ld b, (ix + channel.subchannel)
-			bit 2, b
-			jr z, mpnl_opn_ic_first_ports
+			ld a, 0x3
+			and a, b
+			
+			jr mnpl_opn_ic_port_selected
 
-				; use second set of OPNA ports
-				ld a, (banjo_opna_port)
-				ld c, a
+		mpnl_opn_ic_first_ports:
 
-				ld a, 0x3
-				and a, b
-				
-				jr mnpl_opn_ic_port_selected
+			; use second set of OPNA ports
+			ld a, (banjo_opn_port)
+			ld c, a
 
-			mpnl_opn_ic_first_ports:
+			ld a, 0x3
+			and a, b
 
-				; use second set of OPNA ports
-				ld a, (banjo_opn_port)
-				ld c, a
+		mnpl_opn_ic_port_selected:
 
-				ld a, 0x3
-				and a, b
+		; use first set of OPN ports
+		; first instrument registers at 0x30
+		add a, 0x30
 
-			mnpl_opn_ic_port_selected:
-
-			; use first set of OPN ports
-			; first instrument registers at 0x30
-			add a, 0x30
-
-			; write out values
-			; 7 sets of registers with four operators
-			; multiply by 2 as we're doing outi and djnz
-			ld b, 7 * 4 * 2
-			monic_loop:
-
-				; set reg
-				out (c), a
-
-				; get value and write it out on data port
-				inc c
-				outi
-
-				call banjo_opn_write_delay_long
-
-				; move back to reg port
-				dec c
-
-				; move on to next register
-				add a, 4
-
-				djnz monic_loop
-
-			; feedback and algorithm/connection register
-
-			; register in `a` should be at 0xa0 - 0xa2 at this point
-			; move along to 0xb0
+		; write out values
+		; 7 sets of registers with four operators
+		; multiply by 2 as we're doing outi and djnz
+		ld b, 7 * 4 * 2
+		monic_loop:
 
 			; set reg
-			add a, 0x10
 			out (c), a
+
+			; get value and write it out on data port
 			inc c
-
-			; get value and write it out
 			outi
+
+			call banjo_opn_write_delay_long
+
+			; move back to reg port
 			dec c
-			
-			call banjo_opn_write_delay_short
 
-			; pms/ams/lr
+			; move on to next register
+			add a, 4
 
-			; set reg for channel
-			add a, 0x04
-			out (c), a
-			inc c
+			djnz monic_loop
 
-			; get reg value and write it out
-			outi
-			dec c
-			
-			call banjo_opn_write_delay_short
+		; feedback and algorithm/connection register
 
-			; operator enable value for key-on
-			; combine with subchannel
-			ld a, (ix + channel.subchannel)
-			and a, 0xf
-			or a, (hl)
-			ld (ix + channel.subchannel), a
+		; register in `a` should be at 0xa0 - 0xa2 at this point
+		; move along to 0xb0
 
-			inc hl
+		; set reg
+		add a, 0x10
+		out (c), a
+		inc c
 
-			; store panning/ams/pms register
-			ld a, (hl)
-			ld (ix + channel.gp1), a
+		; get value and write it out
+		outi
+		dec c
+		
+		call banjo_opn_write_delay_short
 
-			inc hl
-			
-			; store pointer to rest of patch data
-			; used for volume changes
-			ld (ix + channel.gp2), l
-			ld (ix + channel.gp3), h
+		; pms/ams/lr
 
-			; restore bc
-			pop bc
+		; set reg for channel
+		add a, 0x04
+		out (c), a
+		inc c
 
-	mpnl_opn_instrument_change_done:
+		; get reg value and write it out
+		outi
+		dec c
+		
+		call banjo_opn_write_delay_short
 
-	jp mpnl_command_done
+		; operator enable value for key-on
+		; combine with subchannel
+		ld a, (ix + channel.subchannel)
+		and a, 0xf
+		or a, (hl)
+		ld (ix + channel.subchannel), a
+
+		inc hl
+
+		; store panning/ams/pms register
+		ld a, (hl)
+		ld (ix + channel.gp1), a
+
+		inc hl
+		
+		; store pointer to rest of patch data
+		; used for volume changes
+		ld (ix + channel.gp2), l
+		ld (ix + channel.gp3), h
+
+		; restore bc
+		pop bc
+
+		jp music_instrument_change_opn_done
 
 

@@ -278,9 +278,8 @@ init:
 			ld a, (song_state + music_state.bank)
 			ld (0xffff), a
 
-			xor a, a
-			ld a, 10
-			call banjo_unmute_song
+			ld a, 4
+			call banjo_unmute_song_channel
 
 		+:
 
@@ -294,9 +293,8 @@ init:
 			ld a, (song_state + music_state.bank)
 			ld (0xffff), a
 
-			xor a, a
-			ld a, 10
-			call banjo_mute_song
+			ld a, 4
+			call banjo_mute_song_channel
 
 		+:
 

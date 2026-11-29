@@ -121,7 +121,7 @@ music_handle_sfx_queue:
 
             ; for sfx we just need to mute a channel
             ld a, (iy + music_state.sfx_channel)
-            call banjo_mute_song_channel_from_sfx
+            call banjo_mute_song_channel
 
             ; update bank on music_state
             pop af

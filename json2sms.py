@@ -145,10 +145,6 @@ macro_type_lookup = {
     MACRO_TYPE_EX1: 0
 }
 
-instrument_change_calls = {
-    INS_TYPE_OPLL: "banjo_instrument_change_opll"
-}
-
 # default patch data for fm chips
 opl_default_patch = [0x3, 0x1, 0x56, 0x0, 0xf2, 0xf3, 0xf7, 0xbc, 0xe, 0x0, 0x0, 0xe, 0x56, 0x0]
 opn_default_patch = [0x5, 0x1, 0x1, 0x1, 0x2a, 0x30, 0x12, 0x2, 0x1f, 0x1f, 0x1f, 0x1f, 0x8, 0x4, 0xa, 0x9, 0x0, 0x0, 0x0, 0x0, 0xf3, 0xb1, 0xf4, 0xf9, 0x0, 0x0, 0x0, 0x0, 0x20, 0xc0, 0x1, 0x4c, 0x2]
@@ -620,8 +616,6 @@ def main(argv=None):
 
             "fm_patch": 0xff,
             "fm_patch_ptr": 0xffff,
-
-            "instrument_change_call": "banjo_instrument_change_done" if instrument['type'] not in instrument_change_calls else instrument_change_calls[instrument['type']]
         }
 
         # macros
@@ -822,8 +816,6 @@ def main(argv=None):
 
             # custom drum patch with fixed pitch
             elif (instrument['fm']['opll_patch'] == 16):
-
-                new_instrument["instrument_change_call"] = "banjo_instrument_change_opll_drums"
 
                 # pre-shift the patch number into the upper nibble
                 new_instrument["fm_patch"] = (0xff if instrument['opl_drums']['fixed_freq'] == 1 else 0)
@@ -1744,19 +1736,19 @@ def main(argv=None):
         outfile.write(".dw " + channel_update_calls[0] + "\n")    
 
     # array of calls to the mute function for each channel
-    writelabel("channel_mute")
+    #writelabel("channel_mute")
     #outfile.write(".dw " + song_prefix + "_channel_mute_calls_data\n")
-    outfile.write(".dw 0xffff\n")
+    #outfile.write(".dw 0xffff\n")
 
     # when there's multiple song mute calls a function will be created
     # if there's only one we just point to that
-    writelabel("song_mute")
-    if len(song_mute_calls) > 1:
+    #writelabel("song_mute")
+    #if len(song_mute_calls) > 1:
         #outfile.write(".dw " + song_prefix + "_song_mute_call\n")
-        outfile.write(".dw 0xffff\n")
-    else:
+        #outfile.write(".dw 0xffff\n")
+    #else:
         #outfile.write(".dw " + song_mute_calls[0] + "\n")    
-        outfile.write(".dw 0xffff\n")
+        #outfile.write(".dw 0xffff\n")
 
     writelabel("song_stop")
     outfile.write(".dw " + ("_" if options.sdas else "") + ("banjo_sfx_stop" if sfx else "banjo_song_stop") + "\n")
@@ -1909,8 +1901,8 @@ def main(argv=None):
         else:
             outfile.write("\t.dw " + song_prefix + "_" + str(instrument["fm_patch_ptr"]) + " ; ptr\n")
 
-        # additional instrument call
-        outfile.write("\t.dw " + instrument["instrument_change_call"] + " ; change call\n")
+        # padding
+        outfile.write("\t.dw 0xffff ; padding\n")
 
 
     outfile.write("\n" + "\n")

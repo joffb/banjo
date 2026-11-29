@@ -35,14 +35,14 @@ banjo_play_sfx:
 
         ; for sfx we just need to mute a channel
         ld a, (iy + music_state.sfx_channel)
-        call banjo_mute_song_channel_from_sfx
+        call banjo_mute_song_channel
 
         pop iy
         pop ix
 
         ret
 
-; stop the currently playing sfx, muting its channel
+; stop the currently playing sfx, silencing its channel
 ; if a song is playing, unmute the corresponding channel
 banjo_sfx_stop:
 
@@ -57,31 +57,35 @@ banjo_sfx_stop:
         ld ix, sfx_channel
         ld iy, sfx_state
 
-        ; mute sfx channel to stop any hanging notes
+        ; if there's a note-on and it's not muted
+        ; we want to trigger a note-off
+        ld l, (ix + channel.flags)
+        ld a, l
+        and a, CHAN_FLAG_MUTED | CHAN_FLAG_NOTE_ON
+        cp a, CHAN_FLAG_NOTE_ON
+        jr nz, bsfxs_already_muted
 
-        ; get address of mute function
-        ld l, (iy + music_state.channel_mute_calls)
-        ld h, (iy + music_state.channel_mute_calls + 1)
-        ld a, (hl)
-        inc hl
-        ld h, (hl)
-        ld l, a
+            ; clear note-on bit
+            ; set note-off bit
+            res CHAN_FLAG_BIT_NOTE_ON, l
+            set CHAN_FLAG_BIT_NOTE_OFF, l
+            ld (ix + channel.flags), l
 
-        ; call mute function
-        call banjo_jp_hl
+        bsfxs_already_muted:
 
-        ; check if a song is playing
-        ld a, (song_playing)
-        or a, a
-        jr z, banjo_sfx_stop_done
+        ; clear process new line flag
+        res STATE_FLAG_BIT_PROCESS_NEW_LINE, (iy + music_state.flags)
+
+		; get pointer to channel update call & jump to it
+        ; this will process any note-offs
+		ld l, (iy + music_state.channel_update_call)
+		ld h, (iy + music_state.channel_update_call + 1)
+		call banjo_jp_hl
             
-            ; get the sfx channel
-            ld a, (iy + music_state.sfx_channel)
-
-            ; unmute the channel in the song
-            call banjo_unmute_song_channel
-
-        banjo_sfx_stop_done:
+        ; get the sfx channel
+        ; unmute the channel in the song
+        ld a, (iy + music_state.sfx_channel)
+        call banjo_unmute_song_channel
 
         pop ix
         pop iy
@@ -152,21 +156,3 @@ banjo_set_sfx_master_volume:
     ld (hl), a
 
     ret
-
-
-; separate call which preserves iy = sfx_state
-; jumpt into banjo_mute_song_channel
-; a: channel to mute
-banjo_mute_song_channel_from_sfx:
-
-    ; channel number into hl
-    ld l, a
-    ld h, 0
-
-    ; check if the song is playing 
-    ; do nothing if it isn't
-    ld a, (song_playing)
-    or a, a
-    ret z
-
-        jp bmsc_sfx_jump

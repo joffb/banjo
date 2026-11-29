@@ -67,6 +67,7 @@
 .define CHAN_FLAG_MACRO_RELEASE		0x10
 .define CHAN_FLAG_NOTE_OFF		0x20
 .define CHAN_FLAG_EX_MACRO		0x40
+.define CHAN_FLAG_PATCH_RELOAD		0x80
 
 .define CHAN_FLAG_BIT_MUTED		0x0
 .define CHAN_FLAG_BIT_NOTE_ON		0x1
@@ -75,6 +76,7 @@
 .define CHAN_FLAG_BIT_MACRO_RELEASE		0x4
 .define CHAN_FLAG_BIT_NOTE_OFF		0x5
 .define CHAN_FLAG_BIT_EX_MACRO		0x6
+.define CHAN_FLAG_BIT_PATCH_RELOAD		0x7
 
 .define CHAN_EVENT_PITCH_CHANGED		0x1
 .define CHAN_EVENT_VOLUME_CHANGE		0x2
@@ -157,8 +159,8 @@
 	volume_macro_ptr: dw
 	arp_macro_ptr: dw
 	ex_macro_ptr: dw
-	instrument_call_data: dw
-	instrument_call: dw
+	instrument_patch_data: dw
+	padding: dw
 .ENDST
 
 .STRUCT channel
@@ -216,8 +218,6 @@
 	panning: db
 	channel_init_call: dw
 	channel_update_call: dw
-	channel_mute_calls: dw
-	song_mute: dw
 	song_stop: dw
 .ENDST
 

@@ -83,7 +83,12 @@ music_update_channel_opll_drums:
 
     ld hl, music_command_jump_table_opll_drums
     call music_process_new_line
-    
+
+    ; handle patch change or restore after unmute
+    bit CHAN_FLAG_BIT_PATCH_RELOAD, c
+    jp nz, music_instrument_change_opll_drums
+    music_instrument_change_opll_drums_done:
+
     ; store new value of flags
     ld (ix + channel.flags), c
 

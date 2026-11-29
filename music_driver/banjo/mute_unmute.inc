@@ -15,8 +15,6 @@ banjo_mute_song_channel:
     or a, a
     ret z
 
-        bmsc_sfx_jump:
-
         .assert _sizeof_channel == 32   ; ensure that the channel is the size we think it is!
 
         ; hl = channel_number * 32
@@ -47,42 +45,40 @@ banjo_mute_song_channel:
 ; a: channel to mute
 banjo_unmute_song_channel:
 
-    .assert _sizeof_channel == 32   ; ensure that the channel is the size we think it is!
-
-    ; hl = channel_number * 32
+    ; channel number in hl
     ld l, a
     ld h, 0
-    add hl, hl
-    add hl, hl
-    add hl, hl
-    add hl, hl
-    add hl, hl
 
-    ; offset into song_channels
-    ld a, l
-    add a, <song_channels
-    ld l, a
-    ld a, h
-    adc a, >song_channels
-    ld h, a
+    ; check if the song is playing 
+    ; do nothing if it isn't
+    ld a, (song_playing)
+    or a, a
+    ret z
 
-    ; clear muted flag
-    res CHAN_FLAG_BIT_MUTED, (hl)
+        .assert _sizeof_channel == 32   ; ensure that the channel is the size we think it is!
 
-    push ix
-    push iy
+        ; hl = channel_number * 32
+        add hl, hl
+        add hl, hl
+        add hl, hl
+        add hl, hl
+        add hl, hl
 
-    ; get channel into ix and song state into iy
-    ; re-run instrument call to e.g. restore FM patch
-    push hl
-    pop ix
-    ld iy, song_state
-    call music_instrument_change_run_instrument_call
+        ; offset into song_channels
+        ld a, l
+        add a, <song_channels
+        ld l, a
+        ld a, h
+        adc a, >song_channels
+        ld h, a
 
-    pop iy
-    pop ix
-    
-	ret
+        ; unset channel muted flag
+        res CHAN_FLAG_BIT_MUTED, (hl)
+
+        ; set patch reload flag for e.g. FM channels
+        res CHAN_FLAG_BIT_PATCH_RELOAD, (hl)
+
+        ret
 
 
 banjo_mute_song:
@@ -126,18 +122,17 @@ banjo_unmute_song:
         push iy
 
         ; clear channel mute flags
-        ld ix, song_channels
-        ld iy, song_state
+        ld hl, song_channels
         ld de, _sizeof_channel
         ld b, (iy + music_state.channel_count)
 
         banjo_unmute_song_loop:
 
             ; unset channel muted flag
-            res CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+            res CHAN_FLAG_BIT_MUTED, (hl)
 
-            ; re-run instrument call to e.g. restore FM patch
-            call music_instrument_change_run_instrument_call
+            ; set patch reload flag for e.g. FM channels
+            res CHAN_FLAG_BIT_PATCH_RELOAD, (hl)
 
             ; move to next channel
             add ix, de

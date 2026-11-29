@@ -28,7 +28,7 @@ mpnl_note_on_opl_2op:
 ; bc : events and flags (preserve these!)
 ; ix : pointer to current channel
 ; iy : pointer to music state
-music_note_off_opl2op:
+music_note_off_opl_2op:
 
 	; clear note-off bit
 	res CHAN_FLAG_BIT_NOTE_OFF, c
@@ -45,5 +45,5 @@ music_note_off_opl2op:
 	
 	call banjo_opl_write_delay
 
-	jp music_note_off_opl2op_done
+	jp music_note_off_opl_2op_done
 	

@@ -49,6 +49,15 @@ init:
 
 	call banjo_check_hardware
 
+
+    ; default opna and opn ports
+    ld a, OPN_REG_PORT_1
+    ld (banjo_opn_port), a
+
+    ld a, OPNA_REG_PORT_1
+    ld (banjo_opna_port), a
+
+
 	ld a, CHAN_COUNT
 	ld l, BANJO_HAS_OPLL
 	call banjo_init

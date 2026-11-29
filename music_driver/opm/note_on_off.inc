@@ -19,14 +19,13 @@ mpnl_note_on_opm:
 	
 	mnon_opm_legato_done:
 
+	; standard note-on stuff
+	call music_note_on
+
     ; send note on
     ld h, 0x8
     ld l, (ix + channel.subchannel)
     call banjo_opm_write
-
-	; standard note-on stuff
-	ld a, (de)
-	call music_note_on
 
 	jp mpnl_command_done
 

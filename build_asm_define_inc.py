@@ -85,6 +85,7 @@ defines = [
         { 'name': "CHAN_FLAG_MACRO_RELEASE", 'value': 0x10 },
         { 'name': "CHAN_FLAG_NOTE_OFF", 'value': 0x20 },
         { 'name': "CHAN_FLAG_EX_MACRO", 'value': 0x40 },
+        { 'name': "CHAN_FLAG_PATCH_RELOAD", 'value': 0x80 },
     ],
     [
         { 'name': "CHAN_FLAG_BIT_MUTED", 'value': 0 },
@@ -94,6 +95,7 @@ defines = [
         { 'name': "CHAN_FLAG_BIT_MACRO_RELEASE", 'value': 4 },
         { 'name': "CHAN_FLAG_BIT_NOTE_OFF", 'value': 5 },
         { 'name': "CHAN_FLAG_BIT_EX_MACRO", 'value': 6 },
+        { 'name': "CHAN_FLAG_BIT_PATCH_RELOAD", 'value': 7 },
     ],
     [
         { 'name': "CHAN_EVENT_PITCH_CHANGED", 'value': 0x01 },
@@ -255,7 +257,6 @@ structs = [
             { 'name': "master_volume", 'size': "db" },
             { 'name': "master_volume_fade", 'size': "db" },
 
-            #{ 'name': "loop", 'size': "db", },
             { 'name': "has_chips", 'size': "db", },            
             
             { 'name': "sfx_channel", 'size': "db", },
@@ -271,22 +272,17 @@ structs = [
             { 'name': "instrument_ptrs", 'size': "dw", },
             { 'name': "order_ptrs", 'size': "dw", },
 
-            #{ 'name': "subtic", 'size': "db", },
-
             { 'name': "tic", 'size': "db", },
             { 'name': "line", 'size': "db", },
             { 'name': "order", 'size': "db", },
             
             { 'name': "order_jump", 'size': "db" },
 
-            # { 'name': "process_new_line", 'size': "db", },
             { 'name': "noise_mode", 'size': "db", },
             { 'name': "panning", 'size': "db" },
 
             { 'name': "channel_init_call", 'size': "dw", },
             { 'name': "channel_update_call", 'size': "dw" },
-            { 'name': "channel_mute_calls", 'size': "dw" },
-            { 'name': "song_mute", 'size': "dw" },
             { 'name': "song_stop", 'size': "dw" },
         ]
     },

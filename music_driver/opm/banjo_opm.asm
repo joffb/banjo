@@ -20,7 +20,7 @@
     .include "divmod_12_opm.inc"
     .include "init.inc"
     .include "instrument_change.inc"
-    .include "mute_unmute.inc"
+    ;.include "mute_unmute.inc"
     .include "note_on_off.inc"
     .include "update_pitch_registers.inc"
     .include "update.inc"

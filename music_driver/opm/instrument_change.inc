@@ -2,37 +2,33 @@
 ; banjo sound driver
 ; Joe Kennedy 2025
 
-; bc : jump table address (preserve this!)
-; de : instruction pointer (preserve this!)
-mpnl_opm_instrument_change:
+; bc : events and flags (preserve these!)
+; iy: music_state
+; ix: channel
+music_instrument_change_opm:
 
-	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
-	jp nz, mpnl_skip_2_byte_command
+	; clear patch reload flag
+    res CHAN_FLAG_BIT_PATCH_RELOAD, c
 
-	; don't do anything if the instrument number is the same
-	ld a, (de)
-	cp a, (ix + channel.instrument_num)
-	jp z, mpnl_skip_2_byte_command
+	; don't do anything if the channel is muted
+	bit CHAN_FLAG_BIT_MUTED, c
+	jp nz, music_instrument_change_opm_done
+
+	; get instrument number
+	ld a, (ix + channel.instrument_num)
+
+	; don't do anything if the instrument is unset (== 0xff)
+	cp a, 0xff
+	jp z, music_instrument_change_opm_done
 
         ; preserve bc and de
         push bc
         push de
 
-    	; update the instrument
-		call music_instrument_change
+		; get patch data pointer into hl
+		call music_instrument_get_patch_data_ptr
 
-        ; coming out of music_instrument_change, hl should be pointing at the instrument data
-        ; at the start of the fm information
-
-		; get address of patch data into hl
-		inc hl
-		ld a, (hl)
-		inc hl
-		ld h, (hl)
-		ld l, a
-
-        ; patch pointed into de
+        ; patch pointer into de
         ex de, hl
 
         ; 0x20 - fb/connect
@@ -108,6 +104,4 @@ mpnl_opm_instrument_change:
         pop de
         pop bc
 
-	mpnl_opl_2op_instrument_change_done:
-
-	jp mpnl_command_done
+	    jp music_instrument_change_opm_done

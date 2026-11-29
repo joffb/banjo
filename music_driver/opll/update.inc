@@ -52,6 +52,11 @@ music_update_channel_opll:
     jp nz, music_note_off_opll
     music_note_off_opll_done:
 
+    ; handle patch change or restore after unmute
+    bit CHAN_FLAG_BIT_PATCH_RELOAD, c
+    jp nz, music_instrument_change_opll
+    music_instrument_change_opll_done:
+
     ; store new value of flags
     ld (ix + channel.flags), c
 

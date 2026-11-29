@@ -37,6 +37,11 @@ music_update_channel_opm:
     ld hl, music_command_jump_table_opm
     call music_process_new_line
 
+    ; handle patch change or restore after unmute
+    bit CHAN_FLAG_BIT_PATCH_RELOAD, c
+    jp nz, music_instrument_change_opm
+    music_instrument_change_opm_done:
+
     ; handle note-off
     bit CHAN_FLAG_BIT_NOTE_OFF, c
     jp nz, music_note_off_opm

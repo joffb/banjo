@@ -65,6 +65,7 @@ CHAN_FLAG_TIC_WAIT			.equ		0x8
 CHAN_FLAG_MACRO_RELEASE			.equ		0x10
 CHAN_FLAG_NOTE_OFF			.equ		0x20
 CHAN_FLAG_EX_MACRO			.equ		0x40
+CHAN_FLAG_PATCH_RELOAD			.equ		0x80
 
 CHAN_FLAG_BIT_MUTED			.equ		0x0
 CHAN_FLAG_BIT_NOTE_ON			.equ		0x1
@@ -73,6 +74,7 @@ CHAN_FLAG_BIT_TIC_WAIT			.equ		0x3
 CHAN_FLAG_BIT_MACRO_RELEASE			.equ		0x4
 CHAN_FLAG_BIT_NOTE_OFF			.equ		0x5
 CHAN_FLAG_BIT_EX_MACRO			.equ		0x6
+CHAN_FLAG_BIT_PATCH_RELOAD			.equ		0x7
 
 CHAN_EVENT_PITCH_CHANGED			.equ		0x1
 CHAN_EVENT_VOLUME_CHANGE			.equ		0x2
@@ -211,8 +213,6 @@ music_state.noise_mode .equ 22
 music_state.panning .equ 23
 music_state.channel_init_call .equ 24
 music_state.channel_update_call .equ 26
-music_state.channel_mute_calls .equ 28
-music_state.song_mute .equ 30
-music_state.song_stop .equ 32
-_sizeof_music_state .equ 34
+music_state.song_stop .equ 28
+_sizeof_music_state .equ 30
 

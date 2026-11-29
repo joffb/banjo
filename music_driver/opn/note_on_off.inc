@@ -3,7 +3,7 @@
 ; Joe Kennedy 2023
 
 ; a : midi note
-; bc : jump table address (preserve this!)
+; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
 ; ix : pointer to current channel
 ; iy : pointer to music state
@@ -22,10 +22,15 @@ mpnl_note_on_opn:
 	; standard note-on stuff
 	call music_note_on
 
+	; send note-on
+	ld h, 0x28
+	ld l, (ix + channel.subchannel)
+	call banjo_opn_write
+
 	jp mpnl_command_done
 
 
-; bc : jump table address (preserve this!)
+; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
 ; ix : pointer to current channel
 ; iy : pointer to music state

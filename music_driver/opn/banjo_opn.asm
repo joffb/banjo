@@ -5,15 +5,15 @@
 .include "../banjo_defines_wladx.inc"
 
 .if BANJO_SYS == 1
-    .define OPN_REG_PORT 0x14
-    .define OPN_DATA_PORT 0x15
-    .define OPNA_REG_PORT 0x16
-    .define OPNA_DATA_PORT 0x17
+    .define OPN_REG_PORT_1 0x14
+    .define OPN_DATA_PORT_1 0x15
+    .define OPNA_REG_PORT_1 0x16
+    .define OPNA_DATA_PORT_1 0x17
 .elif BANJO_SYS == 2
-    .define OPN_REG_PORT 0x14
-    .define OPN_DATA_PORT 0x15
-    .define OPNA_REG_PORT 0x16
-    .define OPNA_DATA_PORT 0x17
+    .define OPN_REG_PORT_1 0x14
+    .define OPN_DATA_PORT_1 0x15
+    .define OPNA_REG_PORT_1 0x16
+    .define OPNA_DATA_PORT_1 0x17
 .elif BANJO_SYS == 3
     .define OPN_REG_PORT_1 0x44
     .define OPN_DATA_PORT_1 0x45

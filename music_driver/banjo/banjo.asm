@@ -6,6 +6,12 @@
 
 .RAMSECTION "BANJO_RAM" free
 
+	.if BANJO_SYS == 1
+		banjo_memory_control_value: db
+	.elif BANJO_SYS == 2
+		banjo_opm_slot: db
+	.endif
+
 	; console framerate 50/60hz
 	music_framerate: db
 
@@ -17,11 +23,6 @@
 	song_playing: db
 	song_state: INSTANCEOF music_state
 
-	.if BANJO_SYS == 1
-		banjo_memory_control_value: db
-	.elif BANJO_SYS == 2
-		banjo_opm_slot: db
-	.endif
 .ENDS
 
 .SECTION "BANJO" free
