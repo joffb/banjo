@@ -1,33 +1,11 @@
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
-mpnl_opn_volume_change:
-
-	; get new volume
-    inc de
-	ld a, (de)
-	and a, 0x7f
-
-	; don't do anything if the volume is the same
-	cp a, (ix + channel.volume)
-	jp z, mpnl_command_done
-
-		; store new channel volume
-		ld (ix + channel.volume), a
-
-		; set bit to indicate a channel volume change event
-		set CHAN_EVENT_BIT_VOLUME_CHANGE, b
-
-		jp mpnl_command_done
-
-
-; bc : events and flags (preserve these!)
-; de : instruction pointer (preserve this!)
 mpnl_opn_pan:
 
 	; check if the channel is muted and skip command if it is
 	bit CHAN_FLAG_BIT_MUTED, c
-	jp nz, mpnl_skip_2_byte_command
+	jp nz, mpnl_command_done
 
 		; get pan value
 		ld a, (de)
@@ -49,12 +27,16 @@ mpnl_opn_pan:
 ; de : instruction pointer (preserve this!)
 mpnl_opn_lfo:
 
-	; get lfo value
-	ld a, (de)
-	and a, 0x1f
+	; check if the channel is muted and skip command if it is
+	bit CHAN_FLAG_BIT_MUTED, c
+	jp nz, mpnl_command_done
 
-    ld h, 0x22
-    ld l, a
-    call banjo_opn_write
+		; get lfo value
+		ld a, (de)
+		and a, 0x1f
 
-	jp mpnl_command_done
+		ld h, 0x22
+		ld l, a
+		call banjo_opn_write
+
+		jp mpnl_command_done

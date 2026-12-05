@@ -4,27 +4,35 @@
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
-mpnl_instrument_change:
-
-	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, c
-	jp nz, mpnl_skip_2_byte_command
-
-		; don't do anything if the instrument number is the same
-		ld a, (de)
-		cp a, (ix + channel.instrument_num)
-		call nz, music_instrument_change
-
-		jp mpnl_command_done
-
-
-; bc : events and flags (preserve these!)
-; de : instruction pointer (preserve this!)
 mpnl_volume_change:
 
 	; get new volume
 	ld a, (de)
-	and a, 0xf
+	and a, 0x1f
+
+	; move to next command
+	inc de
+
+	; don't do anything if the volume is the same
+	cp a, (ix + channel.volume)
+	jp z, mpnl_loop
+
+		; store new channel volume
+		ld (ix + channel.volume), a
+
+		; set bit to indicate a channel volume change event
+		set CHAN_EVENT_BIT_VOLUME_CHANGE, b
+
+		jp mpnl_loop
+
+
+; bc : events and flags (preserve these!)
+; de : instruction pointer (preserve this!)
+mpnl_volume_change_two_byte:
+
+	; get new volume
+	inc de
+	ld a, (de)
 
 	; don't do anything if the volume is the same
 	cp a, (ix + channel.volume)
@@ -37,6 +45,9 @@ mpnl_volume_change:
 		set CHAN_EVENT_BIT_VOLUME_CHANGE, b
 
 		jp mpnl_command_done
+
+
+.ifndef BANJO_DISABLE_SLIDES
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
@@ -76,6 +87,17 @@ mpnl_slide_common:
 	ld b, a
 
 	jp mpnl_command_done
+
+.endif
+
+.ifdef BANJO_DISABLE_SLIDES
+
+mpnl_pitch_slide_up:
+mpnl_pitch_slide_down:
+mpnl_portamento:
+	jp mpnl_command_done
+
+.endif
 
 
 ; bc : events and flags (preserve these!)

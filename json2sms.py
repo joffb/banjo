@@ -14,7 +14,7 @@ MAGIC_BYTE          = 0xba
 #NOTE_ON             = 0x00
 NOTE_OFF            = 0x01
 INSTRUMENT_CHANGE   = 0x02
-#VOLUME_CHANGE       = 0x03
+VOLUME_CHANGE_2BYTE = 0x03
 FM_DRUM             = 0x04
 SN_NOISE_MODE       = 0x05
 SLIDE_UP            = 0x06
@@ -1554,15 +1554,20 @@ def main(argv=None):
                             if volume > max_volume:
                                 volume_value = max_volume
                             else:
-                                volume_value = volume
+                                volume_value = volume                            
 
-                            # volume change command and value combined
-                            pattern_bin.append(VOLUME_CHANGE | (volume_value & 0x1f))
-                            
-                            # some chips require almost a full byte for the volume
+                            # volume change values which require a separate full byte
                             if (max_volume > 0x1f):
 
+                                pattern_bin.append(VOLUME_CHANGE_2BYTE)
                                 pattern_bin.append(volume_value & max_volume)
+
+                            # volume change values which fit in 5 bits (0xf, 0x1f)
+                            else:
+
+                                # volume change
+                                pattern_bin.append(VOLUME_CHANGE | (volume_value & 0x1f))
+
 
                         current_vol = volume
 

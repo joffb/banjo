@@ -27,6 +27,11 @@ music_update_channel_opna_rhythm:
 		jp nz, music_note_off_opna_rhythm
 		music_note_off_opna_rhythm_done:
 
+		; handle volume changes
+		bit CHAN_EVENT_BIT_VOLUME_CHANGE, b
+		jp nz, music_volume_change_opna_rhythm
+		music_volume_change_opna_rhythm_done:
+
 		; store new value of flags
 		ld (ix + channel.flags), c
 

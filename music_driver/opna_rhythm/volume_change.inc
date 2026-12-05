@@ -1,20 +1,16 @@
 
 ; banjo sound driver
-; Joe Kennedy 2025
+; Joe Kennedy 2026
 
-mpnl_volume_change_opna_rhythm:
-
-    ; prepare volume 
-    ld a, (de)
-    and a, 0x1f
-
-    ; save in channel
-    ld (ix + channel.volume), a
-
+music_volume_change_opna_rhythm:
+    
     ; don't do anything if muted
     bit CHAN_FLAG_BIT_MUTED, c
-    jp nz, mpnl_command_done
+    jp nz, music_volume_change_opna_rhythm_done
         
+        ; get volume
+        ld a, (ix + channel.volume)
+
         ; panning
         or a, 0x80 | 0x40
         ld l, a
@@ -26,4 +22,4 @@ mpnl_volume_change_opna_rhythm:
         
         call banjo_opn_write
         
-        jp mpnl_command_done
+        jp music_volume_change_opna_rhythm_done

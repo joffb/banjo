@@ -4,36 +4,10 @@
 
 ; bc : jump table address (preserve this!)
 ; de : instruction pointer (preserve this!)
-mpnl_opm_volume_change:
-
-	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
-	jp nz, mpnl_skip_2_byte_command
-
-		; get new volume
-		inc de
-		ld a, (de)
-		and a, 0x7f
-
-		; don't do anything if the volume is the same
-		cp a, (ix + channel.volume)
-		jp z, mpnl_command_done
-
-			; store new channel volume
-			ld (ix + channel.volume), a
-
-			; set bit to indicate a channel volume change event
-			set CHAN_EVENT_BIT_VOLUME_CHANGE, (ix + channel.events)
-
-			jp mpnl_command_done
-			
-
-; bc : jump table address (preserve this!)
-; de : instruction pointer (preserve this!)
 mpnl_opm_pan:
 
 	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
 		; get pan value
@@ -61,7 +35,7 @@ mpnl_opm_pan:
 mpnl_opm_noise:
 
 	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
 		; get noise value and write it
@@ -78,7 +52,7 @@ mpnl_opm_noise:
 mpnl_opm_lfo_rate:
 
 	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
 		; get lfo value
@@ -95,7 +69,7 @@ mpnl_opm_lfo_rate:
 mpnl_opm_lfo_wave:
 
 	; check if the channel is muted and skip command if it is
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 		
 		; get wave value

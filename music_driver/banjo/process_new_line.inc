@@ -58,10 +58,10 @@ music_process_new_line:
 		jp nz, mpnl_note_on
 			
 		; is the end of this line for this channel? (bit 6 set)
-		; if not, use jump table
+		; if not, it must be a volume change (bit 5 set)
 		mpnl_not_note_on:
 		bit 6, a
-		jp z, mpnl_not_eol
+		jp z, mpnl_volume_change
 
 			; end of this line reached
 			; get line_wait amount and set it in channel
@@ -74,13 +74,6 @@ music_process_new_line:
 			ld (ix + channel.pattern_ptr + 1), d
 
 			ret
-			
-		; must be a volume change (bit 5 set)
-		mpnl_not_eol:
-
-			; offset to volume change command
-			ld a, 3
-			dec de
 
 		; if not, process the command
 		mpnl_use_jump_table:

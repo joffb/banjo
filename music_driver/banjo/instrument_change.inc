@@ -5,7 +5,12 @@
 ; ix: channel
 ; iy: state
 ; a: new instrument number
-music_instrument_change:
+mpnl_instrument_change:
+
+	; don't do anything if the instrument number is the same
+	ld a, (de)
+	cp a, (ix + channel.instrument_num)
+	jp z, mpnl_command_done
 
 	; preserve de
 	push de
@@ -83,7 +88,7 @@ music_instrument_change:
 	pop bc
 	pop de
 	
-	ret
+	jp mpnl_command_done
 
 ; used to e.g. restore FM patches after unmuting
 ; ix: channel

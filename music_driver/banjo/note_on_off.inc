@@ -73,10 +73,15 @@ mpnl_note_on:
 				xor a, a
 
 				; reset vibrato/arp effect position
-				; reset macro positions
 				ld (ix + channel.effect1), a
+				
+				; reset macro positions
 				ld (ix + channel.volume_macro_pos), a
+
+				.ifndef BANJO_DISABLE_ARP_MACRO
 				ld (ix + channel.arp_macro_pos), a
+				.endif
+
 				ld (ix + channel.ex_macro_pos), a
 
 				jp mpnl_loop

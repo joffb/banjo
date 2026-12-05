@@ -17,9 +17,9 @@
 .SECTION "BANJO_OPNA_RHYTHM" free
 
     .include "command_jump_table.inc"
-    .include "commands.inc"
     .include "init.inc"
     .include "note_on_off.inc"
     .include "update.inc"
+    .include "volume_change.inc"
 
 .ENDS
