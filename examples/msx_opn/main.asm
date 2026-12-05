@@ -63,7 +63,7 @@ init:
 	call banjo_init
 
 	; get pointer in hl and loop mode on stack
-	ld hl, cmajor_opn
+	ld hl, cmajor_opna
 	call banjo_play_song
 
 
@@ -104,4 +104,5 @@ init:
 
 
 .include "cmajor_opn.asm"
+.include "cmajor_opna.asm"
 .include "cmajor_ay.asm"

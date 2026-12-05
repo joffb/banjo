@@ -73,8 +73,7 @@
 	.include "mute_unmute.inc"
 	.include "update_pitch_registers.inc"
 	.include "macro_update.inc"
-
-	.ifndef BANJO_MINIMAL
+	.include "arp_macro.inc"
 	.include "arpeggio.inc"
 	.include "master_volume.inc"
 	.include "vibrato.inc"
@@ -83,6 +82,5 @@
 	.include "slides.inc"
 	.include "divmod12.inc"
 	.include "fnum_lookup.inc"
-	.endif
 
 .ENDS

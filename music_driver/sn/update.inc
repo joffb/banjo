@@ -45,67 +45,70 @@ music_update_channel_sn:
     bit CHAN_FLAG_BIT_NOTE_ON, c
     jr z, mucsn_done
 
-        ; process ex macro
-        bit CHAN_FLAG_BIT_EX_MACRO, c
-        jr z, muc_sn_no_ex_macro
+        ; are we in the noise channel 3?
+        ld a, (ix + channel.subchannel)
+        cp a, 0x3 << 5
+        jr z, music_update_channel_sn_ch3
+
+            ; subchannel in c
+            ld c, a
+
+            ; check if we need to update the pitch of this channel
+            ld a, b
+            and a, CHAN_EVENT_PITCH_CHANGED | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE | CHAN_EVENT_ARP_MACRO 
+            jp nz, music_update_pitch_registers_sn
+            music_update_pitch_registers_sn_done:
+
+            ; update volume if there's a volume macro or a volume change
+            ; or there's been a master volume change event
+            ld a, b
+            and a, CHAN_EVENT_VOLUME_CHANGE | CHAN_EVENT_VOLUME_MACRO
+            jp nz, music_volume_change_sn
+            music_volume_change_sn_done:
+
+            mucsn_done:
+
+                ; clear temporary events
+                ld a, b
+                and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
+                ld (ix + channel.events), a
+
+                ; move on to next channel
+                ld de, _sizeof_channel
+                add ix,de
+
+                ret
+
+; ix: channel
+; iy: music state
+music_update_channel_sn_ch3:
+
+    ; process ex macro
+    bit CHAN_FLAG_BIT_EX_MACRO, c
+    jr z, muc_sn_ch3_no_ex_macro
+    
+        call music_update_ex_macro
+
+        ; get new noise mode
+        ld a, (hl)
         
-            call music_update_ex_macro
+        ; check if the noise mode has changed
+        cp a, (iy + music_state.noise_mode)
+        jr z, muc_sn_ch3_no_ex_macro_noise_change
 
-            ; update noise mode
-            ld a, (hl)
-            
-            ; check if the noise mode has changed
-            cp a, (iy + music_state.noise_mode)
-            jr z, muc_sn_no_ex_macro_noise_change
+            ; get new noise mode value
+            ; jump straight to pitch change to update the noise mode
+            ld (iy + music_state.noise_mode), a
+            jp music_update_pitch_registers_sn_ch3
 
-                ; update value and flag a change
-                ld (iy + music_state.noise_mode), a
-                set CHAN_EVENT_BIT_WAVEDUTY_CHANGED, b
+    muc_sn_ch3_no_ex_macro_noise_change:
+    muc_sn_ch3_no_ex_macro:
 
-        muc_sn_no_ex_macro_noise_change:
-        muc_sn_no_ex_macro:
-
-        ; change of noise duty flagged?
-        ; could be set by noise command or ex macro
-        bit CHAN_EVENT_BIT_WAVEDUTY_CHANGED, b
-        jr z, muc_sn_no_duty
-
-            ; change noise mode here if we've changed to ch3 based pitch
-            ld a, (iy + music_state.noise_mode)
-            bit 1, a
-            jr z, muc_sn_no_duty
-
-                ; bit 7 being set flags that the noise mode is different
-                call music_update_noise_mode_sn_ch3_pitch
-
-        muc_sn_no_duty:
-
-        ; check if we need to update the pitch of this channel
-        ld a, b
-        and a, CHAN_EVENT_PITCH_CHANGED | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_WAVEDUTY_CHANGED 
-        call nz, music_update_pitch_registers_sn
-
-        ; update volume if there's a volume macro or a volume change
-        ; or there's been a master volume change event
-        ld a, b
-        and a, CHAN_EVENT_VOLUME_CHANGE | CHAN_EVENT_VOLUME_MACRO
-        jp nz, music_volume_change_sn
-        music_volume_change_sn_done:
-
-        ; clear temporary events
-        ld a, b
-        and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
-        ld (ix + channel.events), a
-
-        mucsn_done:
-            
-            ; move on to next channel
-            ld de, _sizeof_channel
-            add ix,de
-
-            ret
-
-
+    ; check if we need to update the pitch of this channel
+    ld a, b
+    and a, CHAN_EVENT_PITCH_CHANGED | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_WAVEDUTY_CHANGED 
+    jr nz, music_update_pitch_registers_sn_ch3
+    jp music_update_pitch_registers_sn_done
 
 
 .ifdef BANJO_ALF

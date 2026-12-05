@@ -2,7 +2,7 @@
 ; banjo sound driver
 ; Joe Kennedy 2023
 
-; bc: jump table to handle commands (e.g. music_command_jump_table_sn)
+; hl: jump table to handle commands (e.g. music_command_jump_table_sn)
 ; ix: channels
 ; iy: state
 music_process_new_line:
@@ -55,23 +55,7 @@ music_process_new_line:
 		
 		; is this a note on? (bit 7 set)
 		bit 7, a
-		jp z, mpnl_not_note_on
-
-			; preserve jump table address
-			push hl
-
-			; get jump address
-			ld a, (hl)
-			inc hl
-			ld h, (hl)
-			ld l, a
-
-			; get note-on value
-			ld a, (de)
-			and a, 0x7f
-
-			; jump to jump table address
-			jp (hl)
+		jp nz, mpnl_note_on
 			
 		; is the end of this line for this channel? (bit 6 set)
 		; if not, use jump table
@@ -124,10 +108,16 @@ music_process_new_line:
 			; jump to jump table address
 			jp (hl)
 
+		mpnl_skip_3_byte_command:
+
+			inc de
+
+		mpnl_skip_2_byte_command:
 		mpnl_command_done:
 		
 			inc de
 
+		mpnl_skip_1_byte_command:
 		mpnl_command_done_one_byte_command:
 
 			; restore jump table address

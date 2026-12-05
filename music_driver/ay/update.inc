@@ -76,13 +76,13 @@ music_update_channel_ay:
         jp nz, music_volume_change_ay
         music_volume_change_ay_done:
 
-        ; clear temporary events
-        ld a, b
-        and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
-        ld (ix + channel.events), a
-        
         mucay_done:
 
+            ; clear temporary events
+            ld a, b
+            and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
+            ld (ix + channel.events), a
+            
             ; move on to next channel
             ld de, _sizeof_channel
             add ix, de

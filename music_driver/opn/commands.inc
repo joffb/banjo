@@ -20,6 +20,7 @@ mpnl_opn_volume_change:
 
 		jp mpnl_command_done
 
+
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
 mpnl_opn_pan:
@@ -42,6 +43,7 @@ mpnl_opn_pan:
 		call banjo_opn_write_auto
 
 		jp mpnl_command_done
+
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)

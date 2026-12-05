@@ -5,8 +5,8 @@
 ; jumps to code to handle commands
 music_command_jump_table_opna_rhythm:
 
-	.dw mpnl_note_on_opna_rhythm
-	.dw mpnl_note_off_opna_rhythm
+	.dw mpnl_note_on
+	.dw mpnl_note_off
 	.dw mpnl_skip_2_byte_command
 	.dw mpnl_volume_change_opna_rhythm
 	.dw mpnl_skip_2_byte_command

@@ -34,6 +34,7 @@ mpnl_instrument_change:
 
 		jp mpnl_command_done
 
+
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
 mpnl_volume_change:
@@ -53,9 +54,6 @@ mpnl_volume_change:
 		set CHAN_EVENT_BIT_VOLUME_CHANGE, b
 
 		jp mpnl_command_done
-	
-
-.ifndef BANJO_MINIMAL
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
@@ -97,21 +95,6 @@ mpnl_slide_common:
 	jp mpnl_command_done
 
 
-mpnl_slide_off:
-
-	; clear slide
-	ld (ix + channel.effect3), 0
-
-	; clear pitch effect flags
-	; mark pitch as requiring update	
-	ld a, b
-	and a, ~(CHAN_EVENT_ARPEGGIO | CHAN_EVENT_VIBRATO | CHAN_EVENT_SLIDE)
-	or a, CHAN_EVENT_PITCH_CHANGED
-	ld b, a
-
-	jp mpnl_command_done_one_byte_command
-
-
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
 mpnl_arpeggio:
@@ -147,23 +130,6 @@ mpnl_arpeggio:
 
 	jp mpnl_command_done
 
-; bc : events and flags (preserve these!)
-; de : instruction pointer (preserve this!)
-mpnl_arpeggio_off:
-
-	.ifndef BANJO_DISABLE_ARPEGGIO
-
-	; clear pitch effect flags
-	; mark pitch as requiring update	
-	ld a, b
-	and a, ~(CHAN_EVENT_ARPEGGIO | CHAN_EVENT_VIBRATO | CHAN_EVENT_SLIDE)
-	or a, CHAN_EVENT_PITCH_CHANGED
-	ld b, a
-
-	.endif
-
-	jp mpnl_command_done_one_byte_command
-
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
@@ -197,11 +163,12 @@ mpnl_vibrato:
 
 	jp mpnl_command_done
 
+
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
+mpnl_arpeggio_off:
 mpnl_vibrato_off:
-
-	.ifndef BANJO_DISABLE_VIBRATO
+mpnl_slide_off:
 
 	; clear pitch effect flags
 	; mark pitch as requiring update	
@@ -210,9 +177,8 @@ mpnl_vibrato_off:
 	or a, CHAN_EVENT_PITCH_CHANGED
 	ld b, a
 
-	.endif
-
 	jp mpnl_command_done_one_byte_command
+
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
@@ -223,6 +189,7 @@ mpnl_legato_on:
 
 	jp mpnl_command_done_one_byte_command
 
+
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
 mpnl_legato_off:
@@ -231,6 +198,7 @@ mpnl_legato_off:
 	res CHAN_FLAG_BIT_LEGATO, c
 
 	jp mpnl_command_done_one_byte_command
+
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
@@ -242,6 +210,7 @@ mpnl_order_jump:
 	set STATE_FLAG_BIT_ORDER_JUMP, (iy + music_state.flags)
 	
 	jp mpnl_command_done
+
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
@@ -315,48 +284,3 @@ mpnl_note_release:
 	set CHAN_FLAG_BIT_MACRO_RELEASE, c
 
 	jp mpnl_command_done_one_byte_command
-
-.endif
-
-.ifdef BANJO_MINIMAL
-mpnl_arpeggio_off:
-mpnl_slide_off:
-mpnl_vibrato_off:
-mpnl_legato_on:
-mpnl_legato_off:
-mpnl_order_next:
-.endif
-
-; skip commands of various sizes
-; used for channel types which don't support a command
-mpnl_skip_1_byte_command:
-
-	jp mpnl_command_done_one_byte_command
-
-
-.ifdef BANJO_MINIMAL
-mpnl_pitch_slide_up:
-mpnl_pitch_slide_down:
-mpnl_portamento:
-mpnl_arpeggio:
-mpnl_order_jump:
-mpnl_set_speed_1:
-mpnl_set_speed_2:
-mpnl_note_delay:
-.endif
-
-mpnl_skip_2_byte_command:
-
-	jp mpnl_command_done
-
-
-.ifdef BANJO_MINIMAL
-mpnl_vibrato:
-.endif
-
-mpnl_skip_3_byte_command:
-
-	inc de
-
-	jp mpnl_command_done
-

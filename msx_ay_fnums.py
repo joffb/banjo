@@ -7,7 +7,7 @@ note_names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 chips = [
     { "filename": "fnums_4mhz.inc", "clock": 3993600.0, "start_note": 36 },    # midi C3/furnace C1
-    { "filename": "fnums_3p57mhz.inc", "clock": 3579545.0, "start_note": 33 },    # midi A2/furnace A0
+    { "filename": "fnums_3p57mhz.inc", "clock": 3579545.0, "start_note": 24 },    # midi C2/furnace C0
 ]
 
 for chip in chips:
@@ -34,7 +34,6 @@ for chip in chips:
         fnums.append([])
         for s in range(0, STEP_COUNT):
             freq = round(MUSIC_CLOCK / ( 2 * 8 * midi_note_frequencies[n][s]))
-            freq = 4095 if freq > 4095 else freq
             fnums[n].append(freq)
 
     outfile = open("music_driver/ay/" + chip["filename"], "w")

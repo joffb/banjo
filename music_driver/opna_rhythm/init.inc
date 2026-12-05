@@ -6,11 +6,11 @@ banjo_init_opna_rhythm:
     
     ; note-on/off
     ld h, 1
+    
     ; subchannel
     ld l, 0
 
     ld de, _sizeof_channel
-
     ld b, 6
 
     mi_opna_rhythm_loop:

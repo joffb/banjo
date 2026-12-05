@@ -2,29 +2,6 @@
 ; banjo sound driver
 ; Joe Kennedy 2023
 
-; a : midi note
-; bc : events and flags (preserve these!)
-; de : instruction pointer (preserve this!)
-; ix : pointer to current channel
-; iy : pointer to music state
-mpnl_note_on_opl_2op:
-
-	; send note off if we're not playing legato
-	; check for legato
-	bit CHAN_FLAG_BIT_LEGATO, c
-	jr nz, mnon_opl_2op_legato_done
-
-		; set note-off flag
-		set CHAN_FLAG_BIT_NOTE_OFF, c
-	
-	mnon_opl_2op_legato_done:
-
-	; standard note-on stuff
-	call music_note_on
-
-	jp mpnl_command_done
-
-
 ; bc : events and flags (preserve these!)
 ; ix : pointer to current channel
 ; iy : pointer to music state

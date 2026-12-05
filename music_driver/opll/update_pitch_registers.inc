@@ -52,8 +52,6 @@ music_update_pitch_registers_opll:
     ; keep it around in gp2 for use with note-off
     ld (ix + channel.gp2), a
     
-    call banjo_opll_write_delay
-
     pop bc
 
     jp music_update_pitch_registers_opll_done

@@ -54,9 +54,6 @@ music_instrument_change:
 	or a, (hl)
 	ld b, a
 
-	; preserve bc
-	push bc
-
 	; move to volume macro info in instrument
 	inc hl
 
@@ -68,6 +65,9 @@ music_instrument_change:
 	adc a, ixh
 	sub a, e
 	ld d, a
+
+	; preserve bc
+	push bc
 
 	; copy over volume macro ptr
 	ldi
@@ -84,7 +84,6 @@ music_instrument_change:
 	pop de
 	
 	ret
-
 
 ; used to e.g. restore FM patches after unmuting
 ; ix: channel

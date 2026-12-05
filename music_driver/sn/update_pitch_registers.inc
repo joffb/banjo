@@ -2,64 +2,53 @@
 ; banjo sound driver
 ; Joe Kennedy 2024
 
-; a: noise node
+; b: events
 ; iy: music_state
 ; ix: channel we're updating
-music_update_noise_mode_sn_ch3_pitch:
+music_update_pitch_registers_sn_ch3:
 
-    ; using ch3 pitch
+    ; we're in a noise channel
+    ; get noise mode
+    ld a, (iy + music_state.noise_mode)
 
-    ; clear "noise mode changed" flag
-    res 7, (iy + music_state.noise_mode)
+    ; fixed pitch mode or ch3 pitch mode?
+    bit 1, a
+    jp z, music_update_noise_mode_sn_fixed_pitch
 
-    ; white noise or periodic noise?
-    bit 0, a
-    jr nz, munmsn_ch3_white
+        ; for pitched noise it uses channel 3's pitch
+        ; we want to write to the last square channel's pitch instead
+        ld c, 0x2 << 5
 
-        ; ch3 pitch, periodic noise
-        ld a, 0x80 | (0x3 << 5) | 0x3
-        out (SN76489_PORT), a
+        ; white noise or periodic noise?
+        bit 0, a
+        jr nz, munmsn_ch3_white
 
-        ret
+            ; ch3 pitch, periodic noise
+            ld a, 0x80 | (0x3 << 5) | 0x3
+            out (SN76489_PORT), a
 
-    munmsn_ch3_white:
+            jp music_update_pitch_registers_sn
+
+        munmsn_ch3_white:
+        
+            ; ch3 pitch, white noise
+            ld a, 0x80 | (0x3 << 5) | 0x7
+            out (SN76489_PORT), a
+        
+            jp music_update_pitch_registers_sn
     
-        ; ch3 pitch, white noise
-        ld a, 0x80 | (0x3 << 5) | 0x7
-        out (SN76489_PORT), a
-    
-        ret
-    
-; a: noise node
+
+; a: noise mode
+; b: events
 ; iy: music_state
 ; ix: channel we're updating
 music_update_noise_mode_sn_fixed_pitch:
 
-    ; clear "noise mode changed" flag
-    res 7, (iy + music_state.noise_mode)
-
-    ; get events byte
-    ld l, (ix + channel.events)
-
-    ; preserve noise mode
-    ld h, a
-
-    ; check if an arpeggio effect is running
-    bit CHAN_EVENT_BIT_ARPEGGIO, l
-    jr z, munmsnfp_no_arpeggio
-
-        call music_update_arpeggio
-        add a, (ix + channel.freq + 1)
-        jr munmsnfp_arpeggio_done
-
-    munmsnfp_no_arpeggio:
-
-        ld a, (ix + channel.freq + 1)
-
-    munmsnfp_arpeggio_done:
+    ; calculate note number
+    call music_calc_fnum
 
     ; get note number mod 12
-    sub a, 3
+    ld a, d
     add a, <music_divmod12
     ld e, a
     adc a, >music_divmod12
@@ -84,17 +73,15 @@ music_update_noise_mode_sn_fixed_pitch:
     neg
     add a, 2
 
-    ; fixed pitch
-
     ; white noise or periodic noise?
-    bit 0, h
+    bit 0, (iy + music_state.noise_mode)
     jr nz, munmsn_fixed_white
 
         ; fixed pitch, periodic noise
         or a, 0x80 | (0x3 << 5)
         out (SN76489_PORT), a
 
-        ret
+        jp music_update_pitch_registers_sn_done
 
     munmsn_fixed_white:
     
@@ -102,117 +89,129 @@ music_update_noise_mode_sn_fixed_pitch:
         or a, 0x80 | (0x3 << 5) | 0x4
         out (SN76489_PORT), a
 
-        ret
+        jp music_update_pitch_registers_sn_done
 
+
+; b: events
+; c: channel number
 ; iy: music_state
 ; ix: channel we're updating
 music_update_pitch_registers_sn:
 
-    ; check if this is the noise channel (need to shift the 3 by 5 as subchannel is pre-shifted)
-    ld a, (ix + channel.subchannel)
-    cp a, 3 << 5
-    jr nz, mup_sn_square_channel
+    ; calculate note number
+    call music_calc_fnum
 
-        ; we're in a noise channel
-        ; get noise mode
-        ld a, (iy + music_state.noise_mode)
+    .ifdef BANJO_3_57MHZ
 
-        ; fixed pitch mode or ch3 pitch mode?
-        bit 1, a
-        jr nz, mupr_sn_ch3_pitch
+        ; at 3.57 mhz, the lowest note is A0 (note number 9)
+        ld a, d
+        cp a, 9
+        jr nc, muprsn_pitch_ok
 
-            call music_update_noise_mode_sn_fixed_pitch
-            ret
+            ; force lower notes to note number 9
+            ld de, 0x0900
 
-        mupr_sn_ch3_pitch:
+        muprsn_pitch_ok:
 
-        ; for pitched noise it uses channel 3's pitch
-        ; we want to write to the last square channel's pitch instead
-        ld a, 0x2 << 5
+    .endif
 
-    ; for a regular square channel we update this channel's pitch
-    mup_sn_square_channel:
+    push bc
 
-        ; preserve channel number
-        ; (pre-shifted into correct position)
-        push af
+    ; turn that into an fnum and octave
+    ld hl, sn_tone_lookup
+    call music_fnum_lookup
 
-    mup_sn_pitched_noise_channel:
-
-        ; calculate note number
-        call music_calc_fnum
-
-        push bc
-
-        ; turn that into an fnum and octave
-        ld hl, sn_tone_lookup
-        call music_fnum_lookup
-
-        ; shift fnum to the correct octave
-        call music_fnum_shift_octave
-
-        pop bc
-
-        ; prepare note value for writing to chip
-        ; isolate lower nibble
-        ld a, l
-        and a, 0xf
+    ; shift fnum to the correct octave
+    ; the fnum as loaded from the table is effectively pre-shifted
+    ; to be octave 4 with the upper 6 bits of the 10-bit period
+    ; in the upper byte, so the shifts are +/- from octave 4
+    ld a, b
+    sub a, 4
+    jr z, muprsn_no_shift
+    jr c, muprsn_shift_negative
+    
+        ld b, a
         
-        ; set latch bit
-        or a, 0x80
+        muprsn_shift_pos_loop:
+            srl h
+            rr l
+            djnz muprsn_shift_pos_loop
 
-        ; combine with channel number
-        ld c, a
-        pop af
-        or a, c
+        jr muprsn_shift_done
 
-        ; output first byte of tone data        
-        .ifdef BANJO_SMS
-
-            out (SN76489_PORT), a
-
-        .else
-
-            ld c, (ix + channel.port)
-            out (c), a
-
-        .endif
+    muprsn_shift_negative:
         
-        ; ALF TEST
-        ; additional write delay
-        .ifdef BANJO_ALF
-            call banjo_sn_alf_wait
-        .endif
+        neg
+        ld b, a
 
-        ; get upper four bits of lower byte of fnum
-        ; or with lower two bits of upper byte of fnum
-        ld a, l
-        and a, 0xf0
-        or a, h
+        muprsn_shift_neg_loop:
+            add hl, hl
+            djnz muprsn_shift_neg_loop
 
-        ; rotate them into place
-        rlca
-        rlca
-        rlca
-        rlca
+    muprsn_no_shift:
+    muprsn_shift_done:
 
-        ; output second byte of tone data
-        .ifdef BANJO_SMS
+    ; do some rounding
+    ld de, 0x0008
+    add hl, de
 
-            out (SN76489_PORT), a
+    pop bc
 
-        .else
+    ; prepare note value for writing to chip
+    ; isolate lower nibble
+    ; rotate upper bits down and mask
+    ld a, l
+    rlca
+    rlca
+    rlca
+    rlca
+    and a, 0x0f
+    
+    ; set latch bit
+    ; and combine with channel number
+    or a, 0x80
+    or a, c
 
-            out (c), a
+    ; output first byte of tone data        
+    .ifdef BANJO_SMS
 
-        .endif
+        out (SN76489_PORT), a
 
-        ; ALF TEST
-        ; additional write delay
-        .ifdef BANJO_ALF
-            call banjo_sn_alf_wait
-        .endif
+    .else
 
-        ; done
-        ret
-        
+        ld c, (ix + channel.port)
+        out (c), a
+
+    .endif
+    
+    ; ALF TEST
+    ; additional write delay
+    .ifdef BANJO_ALF
+        call banjo_sn_alf_wait
+    .endif
+
+    ; get upper four bits of lower byte of fnum
+    ; or with lower two bits of upper byte of fnum
+    ld a, h
+    and a, 0x3f
+
+    ; output second byte of tone data
+    .ifdef BANJO_SMS
+
+        out (SN76489_PORT), a
+
+    .else
+
+        out (c), a
+
+    .endif
+
+    ; ALF TEST
+    ; additional write delay
+    .ifdef BANJO_ALF
+        call banjo_sn_alf_wait
+    .endif
+
+    ; done
+    jp music_update_pitch_registers_sn_done
+    

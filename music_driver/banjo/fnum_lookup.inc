@@ -53,28 +53,3 @@ music_fnum_lookup:
 	ld b, a
 
 	ret
-
-; b: octave
-; hl: fnum for octave 0
-music_fnum_shift_octave:
-
-	; don't do anything when octave == 0
-	ld a, b
-	or a, a
-	ret z
-
-		; lower byte into a, so we can use rra
-		ld a, l
-
-		; divide the fnum by 2 for each octave
-		shift_octave_loop:
-
-			srl h
-			rra
-
-			djnz shift_octave_loop
-
-		; restore lower byte into l
-		ld l, a
-
-		ret

@@ -2,8 +2,8 @@
 ; jumps to code to handle commands
 music_command_jump_table_opll_drums:
 
-	.dw mpnl_note_on_opll_drums
-	.dw mpnl_note_off_opll_drums
+	.dw mpnl_note_on
+	.dw mpnl_note_off
 	.dw mpnl_instrument_change
 	.dw mpnl_volume_change
 	.dw mpnl_skip_2_byte_command

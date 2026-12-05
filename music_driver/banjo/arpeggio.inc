@@ -14,29 +14,25 @@
             jr z, mpct_arp_val2
 
                 ld a, (ix + channel.effect2)
-                ret
+                add a, h
+		        ld h, a
+                
+                jp music_update_arpeggio_done
 
             ; if it was zero after decrementing, use the second value
             mpct_arp_val2:
 
                 ld a, (ix + channel.effect3)
-                ret
+                add a, h
+		        ld h, a
+
+                jp music_update_arpeggio_done
 
         mpct_arp_reset:
 
             ; arp position has gone negative, reset it to 2
             ld (ix + channel.effect1), 2
 
-            ; return 0
-            xor a, a
-
-            ret
-
-.endif
-
-.ifdef BANJO_DISABLE_ARPEGGIO
-
-    music_update_arpeggio:
-        ret
+            jp music_update_arpeggio_done
 
 .endif

@@ -625,13 +625,33 @@ def main(argv=None):
             if macro["type"] == 1:
                 macro = adsr_to_sequence(macro)
 
-            # sanity check loop value
-            if macro["loop"] != 0xff and macro["loop"] >= macro["length"]:
-                macro["loop"] = 0xff
+            # loop value
+            if macro["loop"] != 0xff:
 
-            # sanity check release value
-            if macro["release"] != 0xff and macro["release"] >= macro["length"]:
-                macro["release"] = 0xff
+                # sanity check loop value isn't longer than the macro
+                if macro["loop"] >= macro["length"]:
+                    macro["loop"] = 0xff
+                else:
+                    # scale loop point by macro speed and add delay
+                    macro["loop"] = (macro["loop"] * macro["speed"]) + macro["delay"]
+
+                    # keep loop point in bounds
+                    if macro["loop"] > 0xff:
+                        macro["loop"] = 0xff
+                
+            # release value
+            if macro["release"] != 0xff:
+                
+                # sanity check release value isn't longer than the macro
+                if macro["release"] >= macro["length"]:
+                    macro["release"] = 0xff
+                else:
+                    # scale release point by macro speed and add delay
+                    macro["release"] = (macro["release"] * macro["speed"]) + macro["delay"]
+
+                    # keep release point in bounds
+                    if macro["release"] > 0xff:
+                        macro["release"] = 0xff
 
             # calculate release loop position
             # no release stage

@@ -44,6 +44,7 @@ music_update_channel_opn:
     music_instrument_change_opn_done:
 
     ; handle note-off
+    ; also handles note-on!
     bit CHAN_FLAG_BIT_NOTE_OFF, c
     jp nz, music_note_off_opn
     music_note_off_opn_done:
@@ -58,7 +59,7 @@ music_update_channel_opn:
 
         ; check if we need to update the pitch of this channel
         ld a, b
-        and a, CHAN_EVENT_PITCH_CHANGED | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_WAVEDUTY_CHANGED 
+        and a, CHAN_EVENT_PITCH_CHANGED | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE | CHAN_EVENT_ARP_MACRO 
         jp nz, music_update_pitch_registers_opn
         music_update_pitch_registers_opn_done:
 
@@ -69,12 +70,12 @@ music_update_channel_opn:
         jp nz, music_volume_change_opn
         music_volume_change_opn_done:
 
-        ; clear temporary events
-        ld a, b
-        and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
-        ld (ix + channel.events), a
-
         mucopn_done:
+
+            ; clear temporary events
+            ld a, b
+            and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
+            ld (ix + channel.events), a
 
             ; move on to next channel
             ld de, _sizeof_channel

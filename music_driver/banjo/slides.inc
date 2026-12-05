@@ -27,55 +27,45 @@ music_update_slide:
 	jr nz, mus_not_up
 
 		; slide up
-
 		add hl, de
 
 		; check if the slide has gone too high
 		bit 7, h
-		jr z, mus_up_freq_ok
+		jr z, mus_slide_done
 
 			; cap value
 			ld hl, 0x7f00
-
-		mus_up_freq_ok:
-		jr mus_slide_done
+			jr mus_slide_done
 
 	mus_not_up:
 	dec a
 	jr nz, mus_not_down
 
 		; slide down
-
 		sbc hl, de
 
 		; check if the slide has gone too low
-		jr nc, mus_down_freq_ok
+		jr nc, mus_slide_done
 
 			; cap value
 			ld hl, 0x0000
-
-		mus_down_freq_ok:
-		jr mus_slide_done
+			jr mus_slide_done
 
 	mus_not_down:
 
 		; portamento
-
-		ld c, (ix + channel.target_freq)
-
 		; which direction? 
-		ld a, h
-		cp a, c
-		jr nc, mus_porta_down
+		ld a, (ix + channel.target_freq)
+		cp a, h
+		jr c, mus_porta_down
 
 			; portamento up
 			add hl, de
 
 			; have we passed the target note?
-			ld a, h
-			cp a, c
-			jr nc, mus_porta_target_passed
-			jr mus_slide_done
+			cp a, h
+			jr nc, mus_slide_done
+			jr mus_porta_target_passed 
 
 		mus_porta_down:
 
@@ -83,17 +73,16 @@ music_update_slide:
 			sbc hl, de
 			
 			; have we passed the target note?
-			ld a, h
-			cp a, c
-			jr c, mus_porta_target_passed
-			jr mus_slide_done
+			cp a, h
+			jr c, mus_slide_done
+			jr mus_porta_target_passed
 
 		mus_porta_target_passed:
 
 			; portamento done
 			; set to whole note and clear slide bit
+			ld h, a
 			ld l, 0
-			ld h, c
 			res CHAN_EVENT_BIT_SLIDE, b
 
 	mus_slide_done:
@@ -101,4 +90,4 @@ music_update_slide:
 		ld (ix + channel.freq), l
 		ld (ix + channel.freq + 1), h
 
-		ret
+		jp music_update_slide_done

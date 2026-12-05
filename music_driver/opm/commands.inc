@@ -27,6 +27,7 @@ mpnl_opm_volume_change:
 
 			jp mpnl_command_done
 			
+
 ; bc : jump table address (preserve this!)
 ; de : instruction pointer (preserve this!)
 mpnl_opm_pan:
@@ -53,6 +54,7 @@ mpnl_opm_pan:
 		call banjo_opm_write
 
 		jp mpnl_command_done
+
 
 ; bc : jump table address (preserve this!)
 ; de : instruction pointer (preserve this!)

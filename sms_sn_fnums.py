@@ -8,9 +8,10 @@ note_names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 MUSIC_CLOCK = 3579545.0
 STEP_COUNT = 16
 
-# start at the lowest unique & accurate pitch
-# midi A2/furnace A0
-START_NOTE = 45
+# start at C0
+# the fnums will initially have more bits than the SN's registers can handle
+# but we'll be shifting them down
+START_NOTE = 36
 
 # midi note frequencies for lowest octave of 12 notes
 # with a number of steps in between
@@ -28,7 +29,6 @@ for n in range(0, 12):
     fnums.append([])
     for s in range(0, STEP_COUNT):
         freq = round(MUSIC_CLOCK / ( 2 * 16 * midi_note_frequencies[n][s]))
-        freq = 1023 if freq > 1023 else freq
         fnums[n].append(freq)
 
 outfile = open("music_driver/sn/fnums_sn.inc", "w")

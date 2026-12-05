@@ -2,7 +2,7 @@
 ; jumps to code to handle commands
 music_command_jump_table_opn:
 
-	.dw mpnl_note_on_opn
+	.dw mpnl_note_on
 	.dw mpnl_note_off
 	.dw mpnl_instrument_change
 	.dw mpnl_opn_volume_change

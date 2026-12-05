@@ -8,7 +8,17 @@
 ; de : instruction pointer (preserve this!)
 ; ix: channel
 ; iy: music_state
-music_note_on:
+mpnl_note_on:
+
+	; move to next command
+	inc de
+
+	; remove uppermost bit of note number
+	and a, 0x7f
+
+	; keep copy of flags in l
+	; used to force legato when in portamento mode
+	ld l, c
 
 	; decide where to put fnum depending on portamento mode
 	bit CHAN_EVENT_BIT_SLIDE, b
@@ -17,6 +27,9 @@ music_note_on:
 		; is portamento on?
 		bit 2, (ix + channel.effect3)
 		jr z, mnon_no_portamento
+
+			; make this note legato
+			set CHAN_FLAG_BIT_LEGATO, l
 
 			; portamento on, put fnum in target_freq
 			ld (ix + channel.target_freq), a
@@ -52,9 +65,13 @@ music_note_on:
 		or a, CHAN_EVENT_PITCH_CHANGED | CHAN_EVENT_VOLUME_CHANGE
 		ld b, a
 
-		; if legato is on, we don't need to reset the macro
-		bit CHAN_FLAG_BIT_LEGATO, c
-		ret nz
+		; if legato is on, we don't need to reset the macro or send note-off
+		; could be set by legato effect or portamento
+		bit CHAN_FLAG_BIT_LEGATO, l
+		jp nz, mpnl_loop
+
+			; set note-off bit
+			set CHAN_FLAG_BIT_NOTE_OFF, c
 
 			xor a, a
 
@@ -65,7 +82,7 @@ music_note_on:
 			ld (ix + channel.arp_macro_pos), a
 			ld (ix + channel.ex_macro_pos), a
 
-			ret
+			jp mpnl_loop
 
 	mno_muted:
 
@@ -73,4 +90,4 @@ music_note_on:
 		res CHAN_FLAG_BIT_NOTE_ON, c
 
 		; don't bother doing anything else
-		ret
+		jp mpnl_loop

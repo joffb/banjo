@@ -84,6 +84,11 @@ music_update_channel_opll_drums:
     ld hl, music_command_jump_table_opll_drums
     call music_process_new_line
 
+    ; handle note-off    
+    bit CHAN_FLAG_BIT_NOTE_OFF, c
+    jp nz, music_note_off_opll_drums
+    music_note_off_opll_drums_done:
+
     ; handle patch change or restore after unmute
     bit CHAN_FLAG_BIT_PATCH_RELOAD, c
     jp nz, music_instrument_change_opll_drums
@@ -109,13 +114,13 @@ music_update_channel_opll_drums:
         jp nz, music_volume_change_opll_drums
         music_volume_change_opll_drums_done:
 
-        ; clear events
-		ld a, b
-		and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
-        ld (ix + channel.events), a
-
         mucod_done:
 
+            ; clear events
+            ld a, b
+            and a, CHAN_EVENT_VOLUME_MACRO | CHAN_EVENT_ARP_MACRO | CHAN_EVENT_VIBRATO | CHAN_EVENT_ARPEGGIO | CHAN_EVENT_SLIDE
+            ld (ix + channel.events), a
+            
             ; move on to next channel
             ld de, _sizeof_channel
             add ix, de

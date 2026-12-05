@@ -13,7 +13,7 @@ music_volume_change_opll_drums:
     neg
     add a, c
 
-    ; preserve (possibly attenuated) volume
+    ; preserve volume
     ld d, a
 
     ; get current volume for the drum pair
@@ -39,7 +39,7 @@ music_volume_change_opll_drums:
         and a, c
         ld c, a
 
-        ; shift volume nto upper nibble and combine with volume pair
+        ; shift volume into upper nibble and combine with volume pair
         ld a, d
         rrca
         rrca
