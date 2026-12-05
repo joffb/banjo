@@ -11,11 +11,11 @@ mpnl_sn_noise_mode:
 	; don't update variable or flag a duty change if the noise mode is the same
 	; to avoid resetting the lfsr
 	ld a, (de)
-	cp a, (iy + music_state.noise_mode)
+	cp a, (ix + channel.gp1)
 	jp z, mpnl_command_done
 		
 		; store for later w/ flag to say that the mode has changed
-		ld (iy + music_state.noise_mode), a
+		ld (ix + channel.gp1), a
 
 		; flag that the noise mode has been changed
 		set CHAN_EVENT_BIT_WAVEDUTY_CHANGED, b

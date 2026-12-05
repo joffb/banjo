@@ -93,12 +93,12 @@ music_update_channel_sn_ch3:
         ld a, (hl)
         
         ; check if the noise mode has changed
-        cp a, (iy + music_state.noise_mode)
+        cp a, (ix + channel.gp1)
         jr z, muc_sn_ch3_no_ex_macro_noise_change
 
             ; get new noise mode value
             ; jump straight to pitch change to update the noise mode
-            ld (iy + music_state.noise_mode), a
+            ld (ix + channel.gp1), a
             jp music_update_pitch_registers_sn_ch3
 
     muc_sn_ch3_no_ex_macro_noise_change:

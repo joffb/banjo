@@ -9,7 +9,7 @@ music_update_pitch_registers_sn_ch3:
 
     ; we're in a noise channel
     ; get noise mode
-    ld a, (iy + music_state.noise_mode)
+    ld a, (ix + channel.gp1)
 
     ; fixed pitch mode or ch3 pitch mode?
     bit 1, a
@@ -74,7 +74,7 @@ music_update_noise_mode_sn_fixed_pitch:
     add a, 2
 
     ; white noise or periodic noise?
-    bit 0, (iy + music_state.noise_mode)
+    bit 0, (ix + channel.gp1)
     jr nz, munmsn_fixed_white
 
         ; fixed pitch, periodic noise

@@ -29,9 +29,6 @@ banjo_init_sn:
     ld a, 0xe7
     out (c), a
 
-    ld a, 3
-    ld (iy + music_state.noise_mode), a
-
     ; ALF TEST
     ; additional write delay
     .ifdef BANJO_ALF
@@ -63,6 +60,9 @@ banjo_init_sn:
 
         ; set default channel volume
         ld (ix + channel.volume), 0x0f
+
+        ; set default noise mode
+        ld (ix + channel.gp1), 3
 
         ; move to next channel
         ld de, _sizeof_channel
