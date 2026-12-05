@@ -40,6 +40,9 @@ banjo_init_ay:
         ; set default channel volume
         ld (ix + channel.volume), 0x0f
 
+        ; set envelope bit
+        ld (ix + channel.gp1), 0
+
         ; move to next channel
         ld de, _sizeof_channel
         add ix, de

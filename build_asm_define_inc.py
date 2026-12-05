@@ -198,8 +198,8 @@ structs = [
             { 'name': "arp_macro_ptr", 'size': "dw"},
             { 'name': "ex_macro_ptr", 'size': "dw"},
             
-            { 'name': "instrument_call_data", 'size': "dw" },
-            { 'name': "instrument_call", 'size': "dw" }
+            { 'name': "instrument_patch_data", 'size': "dw" },
+            { 'name': "padding", 'size': "dw" }
         ]
     },
     {
@@ -235,8 +235,8 @@ structs = [
             { 'name': "ex_macro_pos", 'size': "db"},
             { 'name': "ex_macro_val", 'size': "db"},
 
-            { 'name': "gp1", 'size': "db", 'comment': "general purpose: opll patch number, sn7 noise mode, ay3 noise pitch" },
-            { 'name': "gp2", 'size': "db", 'comment': "general purpose: opl/opm/opn patch ptr, ay3 envelope flag" },
+            { 'name': "gp1", 'size': "db", 'comment': "general purpose: opll patch number, sn7 noise mode, ay3 envelope flag" },
+            { 'name': "gp2", 'size': "db", 'comment': "general purpose: opl/opm/opn patch ptr" },
             { 'name': "gp3", 'size': "db", 'comment': "general purpose: opl/opm/opn patch ptr" },
 
             { 'name': "detune", 'size': "db"},

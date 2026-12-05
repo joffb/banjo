@@ -9,26 +9,6 @@ music_ay_channel_mix_masks:
     .db 0xed
     .db 0xdb
 
-; bc : events and flags (preserve these!)
-; de : instruction pointer (preserve this!)
-mpnl_ay_volume_change:
-
-    ld a, (de)
-
-    ; preserve envelope bit if it's present
-    bit 4, (ix + channel.volume)
-    jr z, mpnl_ay_vc_env_off
-
-        or a, 0x10
-
-    mpnl_ay_vc_env_off:
-    ld (ix + channel.volume), a
-
-    ; set bit to indicate a channel volume change event
-    set CHAN_EVENT_BIT_VOLUME_CHANGE, b
-
-    jp mpnl_command_done
-
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
@@ -40,6 +20,7 @@ mpnl_ay_channel_mix:
 
         push bc
 
+        ; get i/o port
         ld c, (ix + channel.port)
 
         ld a, (ix + channel.subchannel)
@@ -95,6 +76,7 @@ mpnl_ay_noise_pitch:
 		; preserve c
 		ld l, c
 
+        ; get i/o port
         ld c, (ix + channel.port)
 
         ; select noise reg

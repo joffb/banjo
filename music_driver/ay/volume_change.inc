@@ -11,15 +11,12 @@ music_volume_change_ay:
     call music_calculate_volume_0x0f
 
     ; combine new volume with envelope flag
-    ld c, a
-    ld a, (ix + channel.volume)
-    and a, 0xf0
-    or a, c
+    or a, (ix + channel.gp1)
 
     ; preserve new volume in d
     ld d, a
 
-    ; get AY_REG_WRITE in c
+    ; get i/o port in c
     ld c, (ix + channel.port)
 
     ; select volume register

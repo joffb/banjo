@@ -156,8 +156,8 @@ instrument.macro_events .equ 1
 instrument.volume_macro_ptr .equ 2
 instrument.arp_macro_ptr .equ 4
 instrument.ex_macro_ptr .equ 6
-instrument.instrument_call_data .equ 8
-instrument.instrument_call .equ 10
+instrument.instrument_patch_data .equ 8
+instrument.padding .equ 10
 _sizeof_instrument .equ 12
 
 channel.flags .equ 0
@@ -180,8 +180,8 @@ channel.volume_macro_pos .equ 21
 channel.arp_macro_pos .equ 22
 channel.ex_macro_pos .equ 23
 channel.ex_macro_val .equ 24
-channel.gp1 .equ 25		; general purpose: opll patch number, sn7 noise mode, ay3 noise pitch
-channel.gp2 .equ 26		; general purpose: opl/opm/opn patch ptr, ay3 envelope flag
+channel.gp1 .equ 25		; general purpose: opll patch number, sn7 noise mode, ay3 envelope flag
+channel.gp2 .equ 26		; general purpose: opl/opm/opn patch ptr
 channel.gp3 .equ 27		; general purpose: opl/opm/opn patch ptr
 channel.detune .equ 28
 channel.type .equ 29

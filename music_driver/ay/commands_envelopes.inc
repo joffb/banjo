@@ -4,99 +4,47 @@
 
 ; commands will be jumped to from music_process_new_line
 
-; switch envelopes on and update envelope bit in channel volume
+; switch envelopes on by updating envelope bit in channel volume
+; bc : events and flags (preserve these!)
+; de : instruction pointer (preserve this!)
 mpnl_ay_env_on:
 
-    ; check if the channel is muted
-    bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
-    jp nz, mpnl_skip_1_byte_command
+    ; flag volume change
+    set CHAN_EVENT_BIT_VOLUME_CHANGE, b
 
-        push bc
+    ; update envelope bit
+    set 4, (ix + channel.gp1)
 
-        ld c, (ix + channel.port)
-
-        ; set volume/envelope reg for this channel
-        ld a, (ix + channel.subchannel)
-        add a, 8
-        out (c), a
-
-        ; get current volume of channel
-        inc c
-
-        .ifdef BANJO_MSX
-        inc c
-        .endif
-
-        in a, (c)
-
-        ; write new volume with envelope bit set
-        or a, 0x10
-        
-        .ifdef BANJO_MSX
-        dec c
-        .endif
-
-        out (c), a
-
-        ; update stored volume on channel with envelope bit set
-        set 4, (ix + channel.volume)
-
-        pop bc
-
-        jp mpnl_command_done_one_byte_command
+    jp mpnl_command_done_one_byte_command
 
 
-; switch envelopes off and update envelope bit in channel volume
+; switch envelopes off by updating envelope bit in channel volume
+; bc : events and flags (preserve these!)
+; de : instruction pointer (preserve this!)
 mpnl_ay_env_off:
 
-	; check if the channel is muted
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
-	jp nz, mpnl_skip_1_byte_command
+    ; flag volume change
+    set CHAN_EVENT_BIT_VOLUME_CHANGE, b
 
-        push bc
+    ; update envelope bit
+    res 4, (ix + channel.gp1)
 
-        ld c, (ix + channel.port)
-
-        ; volume/envelope reg for this channel
-        ld a, (ix + channel.subchannel)
-        add a, 8
-        out (c), a
-
-        ; get current volume of channel
-        inc c
-
-        .ifdef BANJO_MSX
-        inc c
-        .endif
-
-        in a, (c)
-
-        ; write new volume with envelope bit cleared
-        and a, 0xf
-        
-        .ifdef BANJO_MSX
-        dec c
-        .endif
-
-        out (c), a
-
-        ; update stored volume on channel with envelope bit cleared
-        res 4, (ix + channel.volume)
-
-        pop bc
-
-        jp mpnl_command_done_one_byte_command
+    jp mpnl_command_done_one_byte_command
 
 
 ; change shape of envelope
+; bc : events and flags (preserve these!)
+; de : instruction pointer (preserve this!)
 mpnl_ay_env_shape:
 
 	; check if the channel is muted
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
-        push bc
+        ; preserve flags
+        ld l, c
 
+        ; get i/o port
         ld c, (ix + channel.port)
 
         ; reg envelope shape register
@@ -108,20 +56,25 @@ mpnl_ay_env_shape:
         inc c
         out (c), a
         
-        pop bc
+        ; restore flags
+        ld c, l
 
         jp mpnl_command_done
 
 
 ; set high bit of envelope period
+; bc : events and flags (preserve these!)
+; de : instruction pointer (preserve this!)
 mpnl_ay_env_period_hi:
 
 	; check if the channel is muted
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
-        push bc
+        ; preserve flags
+        ld l, c
 
+        ; get i/o port
         ld c, (ix + channel.port)
 
         ; reg envelope period high byte
@@ -133,20 +86,25 @@ mpnl_ay_env_period_hi:
         inc c
         out (c), a
 
-        pop bc
+        ; restore flags
+        ld c, l
 
         jp mpnl_command_done
 
 
 ; set low bit of envelope period
+; bc : events and flags (preserve these!)
+; de : instruction pointer (preserve this!)
 mpnl_ay_env_period_lo:
 
 	; check if the channel is muted
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
-        push bc
+        ; preserve flags
+        ld l, c
 
+        ; get i/o port
         ld c, (ix + channel.port)
 
         ; reg envelope period low byte
@@ -158,20 +116,25 @@ mpnl_ay_env_period_lo:
         inc c
         out (c), a
 
-        pop bc
+        ; restore flags
+        ld c, l
 
         jp mpnl_command_done
 
 
 ; set both high and low bytes of envelope period
+; bc : events and flags (preserve these!)
+; de : instruction pointer (preserve this!)
 mpnl_ay_env_period_word:
 
 	; check if the channel is muted
-	bit CHAN_FLAG_BIT_MUTED, (ix + channel.flags)
+	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_3_byte_command
 
-        push bc
+        ; preserve flags
+        ld l, c
 
+        ; get i/o port
         ld c, (ix + channel.port)
 
         ; reg envelope period low byte
@@ -194,7 +157,8 @@ mpnl_ay_env_period_word:
         inc c
         out (c), a
 
-        pop bc
+        ; restore flags
+        ld c, l
 
         jp mpnl_command_done
 

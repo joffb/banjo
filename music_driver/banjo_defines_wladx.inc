@@ -184,8 +184,8 @@
 	arp_macro_pos: db
 	ex_macro_pos: db
 	ex_macro_val: db
-	gp1: db		; general purpose: opll patch number, sn7 noise mode, ay3 noise pitch
-	gp2: db		; general purpose: opl/opm/opn patch ptr, ay3 envelope flag
+	gp1: db		; general purpose: opll patch number, sn7 noise mode, ay3 envelope flag
+	gp2: db		; general purpose: opl/opm/opn patch ptr
 	gp3: db		; general purpose: opl/opm/opn patch ptr
 	detune: db
 	type: db

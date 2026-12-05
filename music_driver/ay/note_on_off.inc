@@ -19,7 +19,8 @@ music_note_off_ay:
 		; preserve c
 		ld l, c
 
-		ld c, (ix + channel.port)
+        ; get i/o port
+        ld c, (ix + channel.port)
 
 		; update volume level on chip
 		; select volume register

@@ -4,23 +4,6 @@
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
-mpnl_note_off:
-
-	; clear note-on flag
-	res CHAN_FLAG_BIT_NOTE_ON, c
-
-	; only trigger a note-off if we aren't muted
-	bit CHAN_FLAG_BIT_MUTED, c
-	jp nz, mpnl_command_done_one_byte_command
-
-		; set note-off flag
-		set CHAN_FLAG_BIT_NOTE_OFF, c
-
-		jp mpnl_command_done_one_byte_command
-
-
-; bc : events and flags (preserve these!)
-; de : instruction pointer (preserve this!)
 mpnl_instrument_change:
 
 	; check if the channel is muted and skip command if it is
