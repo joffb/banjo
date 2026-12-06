@@ -199,7 +199,6 @@ structs = [
             { 'name': "ex_macro_ptr", 'size': "dw"},
             
             { 'name': "instrument_patch_data", 'size': "dw" },
-            { 'name': "padding", 'size': "dw" }
         ]
     },
     {

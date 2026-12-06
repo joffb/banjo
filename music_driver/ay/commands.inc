@@ -18,6 +18,7 @@ mpnl_ay_channel_mix:
     bit CHAN_FLAG_BIT_MUTED, c
     jp nz, mpnl_skip_2_byte_command
 
+        ; preserve flags/events
         push bc
 
         ; get i/o port
@@ -60,9 +61,12 @@ mpnl_ay_channel_mix:
 
         out (c), a
 
+        ; restore flags/events
         pop bc
 
-        jp mpnl_command_done
+        ; move to next command
+        inc de
+        jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -74,7 +78,7 @@ mpnl_ay_noise_pitch:
     jp nz, mpnl_skip_2_byte_command
 
 		; preserve c
-		ld l, c
+		push bc
 
         ; get i/o port
         ld c, (ix + channel.port)
@@ -89,6 +93,8 @@ mpnl_ay_noise_pitch:
         out (c), a
 
 		; restore c
-		ld c, l
+		pop bc
 
-        jp mpnl_command_done
+        ; move to next command
+        inc de
+        jp mpnl_loop

@@ -10,6 +10,9 @@ mpnl_opm_pan:
 	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
+		; preserve jump table address
+		push hl
+
 		; get pan value
 		ld a, (de)
 		ld l, a
@@ -27,7 +30,12 @@ mpnl_opm_pan:
 		
 		call banjo_opm_write
 
-		jp mpnl_command_done
+		; restore jump table address
+		pop hl
+
+		; move to next command
+		inc de
+		jp mpnl_loop
 
 
 ; bc : jump table address (preserve this!)
@@ -38,14 +46,21 @@ mpnl_opm_noise:
 	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
+		; preserve jump table address
+		push hl
+
 		; get noise value and write it
 		ld a, (de)
 		ld l, a
 		ld h, 0x0f
 		call banjo_opm_write
 
-		jp mpnl_command_done
+		; restore jump table address
+		pop hl
 
+		; move to next command
+		inc de
+		jp mpnl_loop
 
 ; bc : jump table address (preserve this!)
 ; de : instruction pointer (preserve this!)
@@ -55,14 +70,21 @@ mpnl_opm_lfo_rate:
 	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 
+		; preserve jump table address
+		push hl
+
 		; get lfo value
 		ld a, (de)
 		ld l, a
 		ld h, 0x18
 		call banjo_opm_write
 
-		jp mpnl_command_done
+		; restore jump table address
+		pop hl
 
+		; move to next command
+		inc de
+		jp mpnl_loop
 
 ; bc : jump table address (preserve this!)
 ; de : instruction pointer (preserve this!)
@@ -72,10 +94,18 @@ mpnl_opm_lfo_wave:
 	bit CHAN_FLAG_BIT_MUTED, c
 	jp nz, mpnl_skip_2_byte_command
 		
+		; preserve jump table address
+		push hl
+
 		; get wave value
 		ld a, (de)
 		ld l, a
 		ld h, 0x1b
 		call banjo_opm_write
 
-		jp mpnl_command_done
+		; restore jump table address
+		pop hl
+
+		; move to next command
+		inc de
+		jp mpnl_loop

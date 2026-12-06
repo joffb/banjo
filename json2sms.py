@@ -1927,7 +1927,7 @@ def main(argv=None):
             outfile.write("\t.dw " + song_prefix + "_" + str(instrument["fm_patch_ptr"]) + " ; ptr\n")
 
         # padding
-        outfile.write("\t.dw 0xffff ; padding\n")
+        # outfile.write("\t.dw 0xffff ; padding\n")
 
 
     outfile.write("\n" + "\n")

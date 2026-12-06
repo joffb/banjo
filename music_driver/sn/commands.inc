@@ -8,11 +8,16 @@
 ; de : instruction pointer (preserve this!)
 mpnl_sn_noise_mode:
 
+	; get new noise mode
+	ld a, (de)
+
+	; move to next command
+	inc de
+
 	; don't update variable or flag a duty change if the noise mode is the same
 	; to avoid resetting the lfsr
-	ld a, (de)
 	cp a, (ix + channel.gp1)
-	jp z, mpnl_command_done
+	jp z, mpnl_loop
 		
 		; store for later w/ flag to say that the mode has changed
 		ld (ix + channel.gp1), a
@@ -20,12 +25,15 @@ mpnl_sn_noise_mode:
 		; flag that the noise mode has been changed
 		set CHAN_EVENT_BIT_WAVEDUTY_CHANGED, b
 		
-		jp mpnl_command_done
+		jp mpnl_loop
 
 	
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
 mpnl_game_gear_pan:
+
+	; preserve jump table address
+	push hl
 
 	; get pan value in l
 	ld a, (de)
@@ -57,4 +65,10 @@ mpnl_game_gear_pan:
 
 	mpnl_game_gear_pan_muted:
 
-	jp mpnl_command_done
+	; restore jump table address
+	pop hl
+
+	; move to next command
+	inc de
+
+	jp mpnl_loop

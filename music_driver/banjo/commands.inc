@@ -80,7 +80,9 @@ mpnl_slide_common:
 	or a, CHAN_EVENT_SLIDE
 	ld b, a
 
-	jp mpnl_command_done
+	; move to next command
+	inc de
+	jp mpnl_loop
 
 .endif
 
@@ -89,7 +91,10 @@ mpnl_slide_common:
 mpnl_pitch_slide_up:
 mpnl_pitch_slide_down:
 mpnl_portamento:
-	jp mpnl_command_done
+
+	; move to next command
+	inc de
+	jp mpnl_loop
 
 .endif
 
@@ -102,7 +107,6 @@ mpnl_arpeggio:
 
 	; keep arp values
 	ld a, (de)
-	ld l, a
 
 	; load arpeggio offsets
 	rrca
@@ -112,7 +116,7 @@ mpnl_arpeggio:
 	and a, 0x0f
 	ld (ix + channel.effect2), a
 
-	ld a, l
+	ld a, (de)
 	and a, 0x0f
 	ld (ix + channel.effect3), a
 
@@ -127,7 +131,9 @@ mpnl_arpeggio:
 	
 	.endif
 
-	jp mpnl_command_done
+	; move to next command
+	inc de
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -141,14 +147,13 @@ mpnl_vibrato:
 
 	; get vibrato params
 	ld a, (de)
-	ld l, a
 
 	; add amount
 	and a, 0xf
 	ld (ix + channel.effect2), a
 	
 	; vibrato amplitude
-	ld a, l
+	ld a, (de)
 	and a, 0xf0
 	ld (ix + channel.effect3), a
 
@@ -160,7 +165,9 @@ mpnl_vibrato:
 	
 	.endif
 
-	jp mpnl_command_done
+	; move to next command
+	inc de
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -176,7 +183,7 @@ mpnl_slide_off:
 	or a, CHAN_EVENT_PITCH_CHANGED
 	ld b, a
 
-	jp mpnl_command_done_one_byte_command
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -186,7 +193,7 @@ mpnl_legato_on:
 	; switch legato flag on
 	set CHAN_FLAG_BIT_LEGATO, c
 
-	jp mpnl_command_done_one_byte_command
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -196,7 +203,7 @@ mpnl_legato_off:
 	; switch legato flag off
 	res CHAN_FLAG_BIT_LEGATO, c
 
-	jp mpnl_command_done_one_byte_command
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -208,7 +215,9 @@ mpnl_order_jump:
 	ld (iy + music_state.order_jump), a
 	set STATE_FLAG_BIT_ORDER_JUMP, (iy + music_state.flags)
 	
-	jp mpnl_command_done
+	; move to next command
+	inc de
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -229,7 +238,7 @@ mpnl_order_next:
 	ld (iy + music_state.order_jump), a
 	set STATE_FLAG_BIT_ORDER_JUMP, (iy + music_state.flags)
 
-	jp mpnl_command_done_one_byte_command
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -240,7 +249,9 @@ mpnl_set_speed_1:
 	ld a, (de)
 	ld (iy + music_state.speed_1), a
 
-	jp mpnl_command_done
+	; move to next command
+	inc de
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -251,7 +262,9 @@ mpnl_set_speed_2:
 	ld a, (de)
 	ld (iy + music_state.speed_2), a
 
-	jp mpnl_command_done
+	; move to next command
+	inc de
+	jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -271,9 +284,6 @@ mpnl_note_delay:
 	ld (ix + channel.pattern_ptr), e
 	ld (ix + channel.pattern_ptr + 1), d
 
-	; clear jump table address from stack
-	pop hl
-
 	ret
 
 ; bc : events and flags (preserve these!)
@@ -282,4 +292,4 @@ mpnl_note_release:
 
 	set CHAN_FLAG_BIT_MACRO_RELEASE, c
 
-	jp mpnl_command_done_one_byte_command
+	jp mpnl_loop

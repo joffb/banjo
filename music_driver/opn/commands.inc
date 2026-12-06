@@ -5,7 +5,10 @@ mpnl_opn_pan:
 
 	; check if the channel is muted and skip command if it is
 	bit CHAN_FLAG_BIT_MUTED, c
-	jp nz, mpnl_command_done
+	jp nz, mpnl_skip_2_byte_command
+
+		; preserve jump table address
+		push hl
 
 		; get pan value
 		ld a, (de)
@@ -19,8 +22,13 @@ mpnl_opn_pan:
 
 		ld h, 0xb4
 		call banjo_opn_write_auto
+		
+		; restore jump table address
+		pop hl
 
-		jp mpnl_command_done
+		; move to next command
+		inc de
+		jp mpnl_loop
 
 
 ; bc : events and flags (preserve these!)
@@ -29,7 +37,10 @@ mpnl_opn_lfo:
 
 	; check if the channel is muted and skip command if it is
 	bit CHAN_FLAG_BIT_MUTED, c
-	jp nz, mpnl_command_done
+	jp nz, mpnl_skip_2_byte_command
+
+		; preserve jump table address
+		push hl
 
 		; get lfo value
 		ld a, (de)
@@ -39,4 +50,9 @@ mpnl_opn_lfo:
 		ld l, a
 		call banjo_opn_write
 
-		jp mpnl_command_done
+		; restore jump table address
+		pop hl
+
+		; move to next command
+		inc de
+		jp mpnl_loop

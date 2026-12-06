@@ -98,22 +98,21 @@ music_process_new_line:
 			ld h, (hl)
 			ld l, a
 
-			; jump to jump table address
-			jp (hl)
+			; swap jump address with jump table address
+			; which is on the top of the stack
+			ex (sp), hl
+
+			; jump to jump address
+			ret
 
 		mpnl_skip_3_byte_command:
 
 			inc de
 
 		mpnl_skip_2_byte_command:
-		mpnl_command_done:
 		
 			inc de
 
 		mpnl_skip_1_byte_command:
-		mpnl_command_done_one_byte_command:
-
-			; restore jump table address
-			pop hl
 			
 			jr mpnl_loop

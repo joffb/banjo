@@ -10,32 +10,33 @@ mpnl_instrument_change:
 	; don't do anything if the instrument number is the same
 	ld a, (de)
 	cp a, (ix + channel.instrument_num)
-	jp z, mpnl_command_done
+	jp z, mpnl_skip_2_byte_command
 
 	; preserve de
+	push hl
 	push de
 
 	; store the new instrument number in the channel
 	ld (ix + channel.instrument_num), a
 	
-    .assert _sizeof_instrument == 12   ; ensure that an instrument is the size we think it is!
+    .assert _sizeof_instrument == 10   ; ensure that an instrument is the size we think it is!
 
-	; get instrument pointer by doing instrument_num * 12
+	; get instrument pointer by doing instrument_num * 10
 	ld l, a
 	ld h, 0
 	
-	; * 4
-	add hl, hl
+	; * 2
 	add hl, hl
 
-	; keep * 4 for later
+	; keep * 2 for later
 	ld d, h
 	ld e, l
 	
 	; * 8
 	add hl, hl
+	add hl, hl
 	
-	; * 12
+	; * 10
 	add hl, de
 	
 	; offset into instrument data
@@ -87,8 +88,11 @@ mpnl_instrument_change:
 	; restore bc and de
 	pop bc
 	pop de
+	pop hl
 	
-	jp mpnl_command_done
+	inc de
+	jp mpnl_loop
+	
 
 ; used to e.g. restore FM patches after unmuting
 ; ix: channel
@@ -102,20 +106,20 @@ music_instrument_get_patch_data_ptr:
 	ld l, a
 	ld h, 0
 
-	.assert _sizeof_instrument == 12   ; ensure that an instrument is the size we think it is!
+	.assert _sizeof_instrument == 10   ; ensure that an instrument is the size we think it is!
 
-	; * 4
+	; * 2
 	add hl, hl
-	add hl, hl
-
-	; keep * 4 for later
+	
+	; keep * 2 for later
 	ld d, h
 	ld e, l
-	
+
 	; * 8
 	add hl, hl
+	add hl, hl
 	
-	; * 12
+	; * 10
 	add hl, de
 
 	; offset into instrument

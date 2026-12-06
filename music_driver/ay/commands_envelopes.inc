@@ -15,7 +15,7 @@ mpnl_ay_env_on:
     ; update envelope bit
     set 4, (ix + channel.gp1)
 
-    jp mpnl_command_done_one_byte_command
+    jp mpnl_loop
 
 
 ; switch envelopes off by updating envelope bit in channel volume
@@ -29,7 +29,7 @@ mpnl_ay_env_off:
     ; update envelope bit
     res 4, (ix + channel.gp1)
 
-    jp mpnl_command_done_one_byte_command
+    jp mpnl_loop
 
 
 ; change shape of envelope
@@ -37,29 +37,31 @@ mpnl_ay_env_off:
 ; de : instruction pointer (preserve this!)
 mpnl_ay_env_shape:
 
-	; check if the channel is muted
-	bit CHAN_FLAG_BIT_MUTED, c
-	jp nz, mpnl_skip_2_byte_command
+    ; check if the channel is muted
+    bit CHAN_FLAG_BIT_MUTED, c
+    jp nz, mpnl_skip_2_byte_command
 
-        ; preserve flags
-        ld l, c
+    ; preserve flags
+    push bc
 
-        ; get i/o port
-        ld c, (ix + channel.port)
+    ; get i/o port
+    ld c, (ix + channel.port)
 
-        ; reg envelope shape register
-        ld a, 13
-        out (c), a
+    ; reg envelope shape register
+    ld a, 13
+    out (c), a
 
-        ; get new shape and write it
-        ld a, (de)
-        inc c
-        out (c), a
-        
-        ; restore flags
-        ld c, l
+    ; get new shape and write it
+    ld a, (de)
+    inc c
+    out (c), a
 
-        jp mpnl_command_done
+    ; restore flags
+    pop bc
+
+    ; move to next command
+    inc de
+    jp mpnl_loop
 
 
 ; set high bit of envelope period
@@ -72,7 +74,7 @@ mpnl_ay_env_period_hi:
 	jp nz, mpnl_skip_2_byte_command
 
         ; preserve flags
-        ld l, c
+        push bc
 
         ; get i/o port
         ld c, (ix + channel.port)
@@ -87,9 +89,11 @@ mpnl_ay_env_period_hi:
         out (c), a
 
         ; restore flags
-        ld c, l
+        pop bc
 
-        jp mpnl_command_done
+        ; move to next command
+        inc de
+        jp mpnl_loop
 
 
 ; set low bit of envelope period
@@ -102,7 +106,7 @@ mpnl_ay_env_period_lo:
 	jp nz, mpnl_skip_2_byte_command
 
         ; preserve flags
-        ld l, c
+        push bc
 
         ; get i/o port
         ld c, (ix + channel.port)
@@ -117,9 +121,11 @@ mpnl_ay_env_period_lo:
         out (c), a
 
         ; restore flags
-        ld c, l
+        pop bc
 
-        jp mpnl_command_done
+        ; move to next command
+        inc de
+        jp mpnl_loop
 
 
 ; set both high and low bytes of envelope period
@@ -132,7 +138,7 @@ mpnl_ay_env_period_word:
 	jp nz, mpnl_skip_3_byte_command
 
         ; preserve flags
-        ld l, c
+        push bc
 
         ; get i/o port
         ld c, (ix + channel.port)
@@ -158,9 +164,11 @@ mpnl_ay_env_period_word:
         out (c), a
 
         ; restore flags
-        ld c, l
+        pop bc
 
-        jp mpnl_command_done
+        ; move to next command
+        inc de
+        jp mpnl_loop
 
 
 

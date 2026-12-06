@@ -157,8 +157,7 @@ instrument.volume_macro_ptr .equ 2
 instrument.arp_macro_ptr .equ 4
 instrument.ex_macro_ptr .equ 6
 instrument.instrument_patch_data .equ 8
-instrument.padding .equ 10
-_sizeof_instrument .equ 12
+_sizeof_instrument .equ 10
 
 channel.flags .equ 0
 channel.events .equ 1		; 

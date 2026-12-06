@@ -23,10 +23,8 @@
 
     .include "fnums_fm.inc"
     .include "command_jump_table.inc"
-    .include "commands.inc"
     .include "init.inc"
     .include "instrument_change.inc"
-    ;.include "mute_unmute.inc"
     .include "note_on_off.inc"
     .include "update_pitch_registers.inc"
     .include "update.inc"

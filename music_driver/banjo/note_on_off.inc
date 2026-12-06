@@ -108,9 +108,9 @@ mpnl_note_off:
 
 	; only trigger a note-off if we aren't muted
 	bit CHAN_FLAG_BIT_MUTED, c
-	jp nz, mpnl_command_done_one_byte_command
+	jp nz, mpnl_loop
 
 		; set note-off flag
 		set CHAN_FLAG_BIT_NOTE_OFF, c
 
-		jp mpnl_command_done_one_byte_command
+		jp mpnl_loop

@@ -160,7 +160,6 @@
 	arp_macro_ptr: dw
 	ex_macro_ptr: dw
 	instrument_patch_data: dw
-	padding: dw
 .ENDST
 
 .STRUCT channel
