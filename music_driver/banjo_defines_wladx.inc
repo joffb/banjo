@@ -214,7 +214,6 @@
 	line: db
 	order: db
 	order_jump: db
-	noise_mode: db
 	panning: db
 	channel_init_call: dw
 	channel_update_call: dw

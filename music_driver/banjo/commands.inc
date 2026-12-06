@@ -4,11 +4,26 @@
 
 ; bc : events and flags (preserve these!)
 ; de : instruction pointer (preserve this!)
+; hl : command jump table pointer (preserve this!)
 mpnl_volume_change:
 
-	; get new volume
-	ld a, (de)
-	and a, 0x1f
+	; if bit 4 is set, the new volume is in a separate byte
+	bit 4, a
+	jr z, mpnl_volume_change_one_byte
+
+		; two byte volume command
+		; get new volume
+		inc de
+		ld a, (de)
+
+		jp mpnl_volume_change_continue
+
+	mpnl_volume_change_one_byte:
+
+	; mask off volume
+	and a, 0xf
+
+	mpnl_volume_change_continue:
 
 	; move to next command
 	inc de
@@ -24,27 +39,6 @@ mpnl_volume_change:
 		set CHAN_EVENT_BIT_VOLUME_CHANGE, b
 
 		jp mpnl_loop
-
-
-; bc : events and flags (preserve these!)
-; de : instruction pointer (preserve this!)
-mpnl_volume_change_two_byte:
-
-	; get new volume
-	inc de
-	ld a, (de)
-
-	; don't do anything if the volume is the same
-	cp a, (ix + channel.volume)
-	jp z, mpnl_command_done
-
-		; store new channel volume
-		ld (ix + channel.volume), a
-
-		; set bit to indicate a channel volume change event
-		set CHAN_EVENT_BIT_VOLUME_CHANGE, b
-
-		jp mpnl_command_done
 
 
 .ifndef BANJO_DISABLE_SLIDES

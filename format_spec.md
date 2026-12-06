@@ -6,9 +6,10 @@
 If any of the upper 3 bits of the command byte are non-zero, they are tested from the MSB downwards. Each bit specifies a different command, with the rest of the byte then acting as the argument:
 
 ```
-1nnnnnnn	note on	(0-127)
-01wwwwww	line end, wait for w more lines (0-63)
-001-vvvv	volume change (0-15)
+1nnnnnnn          note on	(0-127)
+01wwwwww          line end, wait for w more lines (0-63)
+0010vvvv          volume change (0x0 - 0xf)
+0011---- vvvvvvvv volume change (0x00 - 0xff)
 ```
 
 #### Regular commands:

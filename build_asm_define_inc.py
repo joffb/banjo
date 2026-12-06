@@ -278,7 +278,6 @@ structs = [
             
             { 'name': "order_jump", 'size': "db" },
 
-            { 'name': "noise_mode", 'size': "db", },
             { 'name': "panning", 'size': "db" },
 
             { 'name': "channel_init_call", 'size': "dw", },

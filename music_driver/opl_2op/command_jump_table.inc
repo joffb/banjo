@@ -5,7 +5,7 @@ music_command_jump_table_opl_2op:
 	.dw mpnl_note_on
 	.dw mpnl_note_off
 	.dw mpnl_instrument_change
-	.dw mpnl_volume_change_two_byte
+	.dw mpnl_volume_change
 	.dw mpnl_skip_2_byte_command		; mpnl_opll_drum
 	.dw mpnl_skip_2_byte_command     ; mpnl_sn_noise_mode
 	.dw mpnl_pitch_slide_up

@@ -209,10 +209,9 @@ music_state.tic .equ 18
 music_state.line .equ 19
 music_state.order .equ 20
 music_state.order_jump .equ 21
-music_state.noise_mode .equ 22
-music_state.panning .equ 23
-music_state.channel_init_call .equ 24
-music_state.channel_update_call .equ 26
-music_state.song_stop .equ 28
-_sizeof_music_state .equ 30
+music_state.panning .equ 22
+music_state.channel_init_call .equ 23
+music_state.channel_update_call .equ 25
+music_state.song_stop .equ 27
+_sizeof_music_state .equ 29
 
